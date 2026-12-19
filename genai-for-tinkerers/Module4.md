@@ -133,7 +133,7 @@ As an Operator or Engineer, your goal is not to abandon cloud models entirely; i
 
 ### On-Device Inference on Mobile: Google AI Edge Gallery
 
-Local inference is no longer restricted to expensive liquid-cooled server racks. Advances in lightweight architectures and efficient execution runtimes, such as Google's [LiteRT execution runtime](https://ai.google.dev/edge/litert), mean that modern consumer smartphones can run capable language and vision models directly in device memory.
+Local inference is no longer restricted to expensive liquid-cooled server racks. Advances in lightweight architectures and efficient execution runtimes, such as Google's [LiteRT execution runtime](https://developers.google.com/edge/litert), mean that modern consumer smartphones can run capable language and vision models directly in device memory.
 
 To see this architecture running in production on commercial mobile hardware, explore the open-source [Google AI Edge Gallery repository](https://github.com/google-ai-edge/gallery), which bundles Kotlin and Jetpack Compose bindings for on-device inference:
 
@@ -161,7 +161,7 @@ To see this architecture running in production on commercial mobile hardware, ex
 +------------------------------------------------------------------------+
 ```
 
-The mobile inference stack ties directly into [Google's MediaPipe LLM Inference guide](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference), providing on-device execution for lightweight models. Lightweight open-weight weights, such as [Google DeepMind's Gemma open models](https://ai.google.dev/gemma), are specifically engineered to run within constrained edge and laptop memory envelopes.
+The mobile inference stack ties directly into [Google's LiteRT-LM on-device inference guide](https://developers.google.com/edge/litert-lm) (successor to MediaPipe LLM Inference), providing on-device execution for lightweight models. Lightweight open-weight weights, such as [Google DeepMind's Gemma open models](https://deepmind.google/models/gemma/), are specifically engineered to run within constrained edge and laptop memory envelopes.
 
 When running Edge Gallery on an Android device:
 1. **Zero Network Requirement**: You can turn on Airplane Mode, disconnect from Wi-Fi, and generate responses with zero external communication.
@@ -226,9 +226,10 @@ The result is a major efficiency win: you get the broad knowledge base and nuanc
 
 When surveying today's open-weight ecosystem, avoid chasing whatever model topped social media yesterday. Instead, look for well-engineered model families that provide consistent behavior across multiple scales:
 
-* **The Gemma 4 Family**: Modern architectures are engineered to scale seamlessly across hardware tiers. Building on the knowledge distillation foundations documented in [Google DeepMind's Gemma technical report](https://arxiv.org/abs/2408.00118), the current Apache 2.0 licensed [Gemma 4 model lineup](https://ai.google.dev/gemma) spans the entire local hardware spectrum. An Engineer can deploy ultra-compact `E2B` or `E4B` audio-vision-text weights directly onto a mobile phone or edge IoT board, run a `12B` unified multimodal model on an everyday Developer laptop to inspect screenshots and documentation, and scale up to the `26B` Mixture of Experts variant (which activates only 3.8B parameters per token) or the `31B` dense workstation model with a 256K context window when tackling deep architectural refactoring.
-* **The Qwen 3.8 Family & Dedicated Coder Variants**: In [Alibaba Cloud's Qwen open-weight collection](https://huggingface.co/Qwen), the **Qwen 3.8** generation illustrates how modern dense and sparse designs complement each other on local metal. **`Qwen3.8-27B`** has become a community favorite for single-GPU workstations (fitting inside 16GB to 24GB of VRAM in 4-bit quantization) and unified memory machines, pairing native vision-language understanding, toggleable thinking modes, and a 262K context window with reasoning that rivals much larger models. For high-velocity agentic loops, **`Qwen3.8-Flash-Next`** combines a sparse MoE layout (125B total parameters with only 6B active per token) and an N-gram embedding lookup table to maximize tokens per second. Meanwhile, specialized coding engines in the [Qwen3-Coder family](https://github.com/QwenLM/Qwen3-Coder) and [Qwen2.5-Coder repository](https://github.com/QwenLM/Qwen2.5-Coder), including **`Qwen3-Coder-Next`** (an 80B MoE model activating just 3B parameters per token) alongside proven dense 7B and 14B coder variants (like `qwen2.5-coder:7b`), are trained with intensive reinforcement learning on git diffs, compiler tracebacks, and automated test suites, routinely outperforming general-purpose models twice their size on software tasks.
-* **Nimble Conversational Engines**: Compact models like `Qwen3-4B`, `Llama 3.2 3B`, and `Muse Glimmer` prioritize low latency and clean conversational flow, making them ideal for desktop sidecar assistants where instant time-to-first-token matters more than heavy mathematical theorem proving.
+* **The Gemma 4 Family**: Modern architectures are engineered to scale seamlessly across hardware tiers. Building on the knowledge distillation foundations documented in [Google DeepMind's Gemma technical report](https://arxiv.org/abs/2408.00118), the current Apache 2.0 licensed [Gemma 4 model lineup](https://deepmind.google/models/gemma/) spans the entire local hardware spectrum. An Engineer can deploy ultra-compact `E2B` or `E4B` audio-vision-text weights directly onto a mobile phone or edge IoT board, run a `12B` unified multimodal model on an everyday Developer laptop to inspect screenshots and documentation, and scale up to the `26B` Mixture of Experts variant (which activates only 3.8B parameters per token) or the `31B` dense workstation model with a 256K context window when tackling deep architectural refactoring.
+* **The Qwen 3.8 Family & Dedicated Coder Variants**: In [Alibaba Cloud's Qwen open-weight collection](https://huggingface.co/Qwen), the **Qwen 3.8** generation illustrates how modern dense and sparse designs complement each other on local metal. **`Qwen3.8-27B`** has become a community favorite for single-GPU workstations (fitting inside 16GB to 24GB of VRAM in 4-bit quantization) and unified memory machines, pairing native vision-language understanding, toggleable thinking modes, and a 262K context window with reasoning that rivals much larger models. For high-velocity agentic loops, **`Qwen3.8-Flash-Next`** combines a sparse MoE layout (125B MoE parameters plus a 51B N-gram embedding lookup table, with only 6B active per token) to maximize tokens per second. Meanwhile, specialized coding engines in the [Qwen3-Coder family](https://github.com/QwenLM/Qwen3-Coder) (which superseded the legacy Qwen2.5-Coder repository), including **`Qwen3-Coder-Next`** (an 80B MoE model activating just 3B parameters per token) alongside proven dense 7B and 14B coder variants (like `qwen2.5-coder:7b`), are trained with intensive reinforcement learning on git diffs, compiler tracebacks, and automated test suites, routinely outperforming general-purpose models twice their size on software tasks.
+* **Nimble Conversational Engines**: Compact models like `Qwen3-4B` and `Llama 3.2 3B` prioritize low latency and clean conversational flow, making them ideal for desktop sidecar assistants where instant time-to-first-token matters more than heavy mathematical theorem proving.
+* **Dedicated Local Agentic Models**: Larger Apache 2.0 releases like Meta's 30B dense `Muse Glimmer` target single-GPU and unified-memory workstations specifically for multi-step coding, planning, and tool-use loops.
 
 ### Tokenizers & Subword Vocabularies
 
@@ -254,7 +255,7 @@ To accelerate generation, modern runtimes support **Speculative Decoding**, firs
 |           Quickly drafts 4 candidate tokens in sequence:               |
 |           ["The", " quick", " brown", " fox"]                          |
 |                                                                        |
-|   Step 2: Primary Target Model (e.g., Gemma 4 31B or Qwen3.8-27B)      |
+|   Step 2: Primary Target Model (e.g., Gemma 4 31B; shared tokenizer!)  |
 |           Evaluates all 4 drafted tokens simultaneously                |
 |           in a single forward compute pass!                            |
 |                                                                        |
@@ -333,7 +334,7 @@ Different hardware architectures tackle this memory bus challenge through distin
 | (RTX 3080/4080/4090)  | (GDDR6 / GDDR6X)   |                     | discrete VRAM limits (8GB to 24GB).               |
 |                       |                    |                     |                                                   |
 | Apple Silicon         | 150 to 800+ GB/s   | Metal, Apple MLX    | Unified memory architecture allows allocating up  |
-| (M-Series Pro/Max)    | (Unified LPDDR5)   |                     | to 75% of system RAM (up to 96GB-128GB) to VRAM.  |
+| (M-Series Pro/Max)    | (Unified LPDDR5)   |                     | to ~75% of system RAM by default (96GB on 128GB). |
 |                       |                    |                     | Wide 512-bit+ buses on Max/Ultra models.          |
 |                       |                    |                     |                                                   |
 | Compact Unified Nodes | 215 to 273 GB/s    | ROCm, Vulkan, CUDA  | Huge 96GB-128GB unified memory on a 256-bit bus.  |
@@ -348,8 +349,8 @@ Different hardware architectures tackle this memory bus challenge through distin
 ### Acceleration Backends: CUDA, ROCm, MLX, and CPU Fallback
 
 To bridge the software runtime and the physical silicon, your inference engine relies on specialized acceleration backends:
-1. **Nvidia CUDA & TensorRT-LLM**: On dedicated discrete GPUs, [Nvidia's CUDA compute architecture](https://developer.nvidia.com/cuda-zone) remains the industry baseline, delivering dedicated tensor core acceleration. When tuning dedicated server cards for peak throughput, Engineers compile model graphs using [Nvidia's TensorRT-LLM library](https://github.com/NVIDIA/TensorRT-LLM) to fuse attention kernels and eliminate memory bandwidth waste.
-2. **AMD ROCm**: For AMD discrete GPUs and unified memory APUs, [AMD's ROCm documentation](https://rocm.docs.amd.com/) outlines the software stack needed to map matrix operations directly to RDNA and CDNA compute units.
+1. **Nvidia CUDA & TensorRT-LLM**: On dedicated discrete GPUs, [Nvidia's CUDA compute architecture](https://developer.nvidia.com/cuda) remains the industry baseline, delivering dedicated tensor core acceleration. When tuning dedicated server cards for peak throughput, Engineers compile model graphs using [Nvidia's TensorRT-LLM library](https://github.com/NVIDIA/TensorRT-LLM) to fuse attention kernels and eliminate memory bandwidth waste.
+2. **AMD ROCm**: For AMD discrete GPUs and unified memory APUs, [AMD's ROCm documentation](https://rocm.docs.amd.com/en/latest/) outlines the software stack needed to map matrix operations directly to RDNA and CDNA compute units.
 3. **Apple MLX & Metal**: On macOS hardware, [Apple's MLX array framework](https://github.com/ml-explore/mlx) exploits unified memory to execute multi-gigabyte models without duplicating weight tensors across separate buses. This zero-copy architecture is driven directly through the hardware-accelerated [Apple Metal framework](https://developer.apple.com/metal/), giving inference runtimes low-overhead access to unified GPU cores.
 4. **Cross-Platform Vulkan & CPU Fallback**: When operating on non-CUDA systems or integrated graphics, inference engines fall back on the cross-platform [Vulkan compute specification](https://www.vulkan.org/) to dispatch tensor operations across vendor boundaries. When no graphics accelerator is present, the runtime falls back to vector extensions (AVX-512, AMX, or ARM NEON) built directly into modern CPU instruction sets. While slower than dedicated silicon, it guarantees that any machine with sufficient RAM can execute the model.
 
@@ -375,27 +376,27 @@ Quantization compresses floating-point weights into lower-bit integer representa
 
 ```text
 +------------------------------------------------------------------------+
-|                         QUANTIZATION SCALING                           |
+|        QUANTIZATION SCALING (Llama 3.1 8B, llama.cpp Reference)        |
 |                                                                        |
-|   FP16 (16-bit float)  [ 2.0 Bytes / Weight ]  100% Quality Baseline   |
+|   F16 (16-bit float)   [ ~2.00 Bytes / Weight ]  Full Baseline         |
 |   ==================================================================   |
-|   Q8_0 (8-bit integer) [ 1.0 Byte / Weight  ]   99.5% Baseline Quality |
+|   Q8_0 (8-bit quant)   [ ~1.06 Bytes / Weight ]  Near-Lossless Ref     |
 |   ------------------------------------------------------------------   |
-|   Q5_K_M (5-bit quant) [ 0.65 Bytes / Weight]   99.0% Baseline Quality |
+|   Q5_K_M (5-bit quant) [ ~0.71 Bytes / Weight ]  Very Low Quant Loss   |
 |   ------------------------------------------------------------------   |
-|   Q4_K_M (4-bit quant) [ 0.55 Bytes / Weight]   98.2% Baseline Quality |
+|   Q4_K_M (4-bit quant) [ ~0.61 Bytes / Weight ]  Common Sweet Spot     |
 |   ------------------------------------------------------------------   |
-|   Q2_K (2-bit quant)   [ 0.35 Bytes / Weight]   Degraded Coherence     |
+|   Q2_K (2-bit quant)   [ ~0.39 Bytes / Weight ]  Degraded Coherence    |
 +------------------------------------------------------------------------+
 ```
 
-Quantization is not simply truncating decimal points. Quantized models are packaged using the universal [GGUF specification](https://huggingface.co/docs/hub/gguf) documented by Hugging Face (and defined in the [upstream ggml repository](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md)), which packs tensor weights and key-value hyperparameters into a single file designed for instant memory mapping. Modern schemes use **k-quants** (like `Q4_K_M`): critical attention layers and sensitive feed-forward weights are preserved at higher precision (5-bit or 6-bit), while less sensitive weights are compressed to 4-bit integers.
+Quantization is not simply truncating decimal points. Quantized models are packaged using the universal [GGUF specification](https://huggingface.co/docs/hub/gguf) documented by Hugging Face (and defined in the [upstream ggml repository](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md)), which packs tensor weights and key-value hyperparameters into a single file designed for instant memory mapping. Modern schemes use **k-quants** (like `Q4_K_M`, documented in [the llama.cpp quantization README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)): critical attention layers and sensitive feed-forward weights are preserved at higher precision (5-bit or 6-bit), while less sensitive weights are compressed to 4-bit integers.
 
-The practical impact is extraordinary:
-* A 7B model drops from **14GB** down to **4.5GB**.
-* Extensive empirical benchmarks demonstrate that `Q4_K_M` retains over **98%** of the model's full-precision reasoning ability while freeing up nearly **70%** of your memory budget!
+The practical impact is substantial:
+* A 7B model drops from **~14GB** (`FP16`/`BF16`) down to **~4.3-4.5GB** in `Q4_K_M` (including GGUF metadata and unquantized tensors).
+* `Q4_K_M` averages roughly **4.9 bits per weight** on Llama 3.1 8B (4.58 GiB vs. 14.96 GiB in `F16`), shrinking model weights by roughly **70%** compared to 16-bit baselines while trading a modest amount of precision (typically evaluated using perplexity and KL divergence rather than a single universal accuracy percentage).
 
-Rather than rounding weights blindly, [Ji Lin and colleagues' AWQ research](https://arxiv.org/abs/2306.00978) demonstrated that protecting the top one percent of salient weights preserves reasoning quality under 4-bit quantization, with practical execution kernels provided in the [MIT HAN Lab AWQ repository](https://github.com/mit-han-lab/llm-awq). On consumer Nvidia rigs where raw decode speed is paramount, [turboderp's ExLlamaV2 runtime](https://github.com/turboderp/exllamav2) uses variable bit-rate quantization to pack maximum reasoning into tight VRAM limits. For general-purpose local tinkering across Windows, Mac, and Linux, **GGUF** remains the universal standard.
+Rather than rounding weights blindly, [Ji Lin and colleagues' AWQ research](https://arxiv.org/abs/2306.00978) demonstrated that protecting the top one percent of salient weights preserves reasoning quality under 4-bit quantization, with practical execution kernels provided in the [MIT HAN Lab AWQ repository](https://github.com/mit-han-lab/llm-awq). On consumer Nvidia rigs where raw decode speed is paramount, [turboderp's ExLlamaV2 runtime](https://github.com/turboderp-org/exllamav2) uses variable bit-rate quantization to pack maximum reasoning into tight VRAM limits. For general-purpose local tinkering across Windows, Mac, and Linux, **GGUF** remains the universal standard.
 
 ### The Total VRAM Sizing Formula
 
@@ -501,7 +502,7 @@ Ollama operates like a system service daemon (similar to Docker):
 
 ### llama.cpp & llama-server: The Pure Engine Block
 
-Under the hood, both LM Studio and Ollama owe their cross-platform inference speed to [Georgi Gerganov's bare-metal llama.cpp runtime](https://github.com/ggerganov/llama.cpp) and an extensive open-source community. Written in pure C and C++, `llama.cpp` strips away heavy Python dependencies and PyTorch frameworks, executing quantized GGUF weights directly against raw hardware APIs (CUDA, Metal, ROCm, Vulkan, and CPU vector registers). 
+Under the hood, both LM Studio and Ollama owe their cross-platform inference speed to [Georgi Gerganov's bare-metal llama.cpp runtime](https://github.com/ggml-org/llama.cpp) and an extensive open-source community. Written in pure C and C++, `llama.cpp` strips away heavy Python dependencies and PyTorch frameworks, executing quantized GGUF weights directly against raw hardware APIs (CUDA, Metal, ROCm, Vulkan, and CPU vector registers). 
 
 Its companion binary, `llama-server`, provides an ultra-lightweight, high-performance HTTP server favored by minimalist Systems Administrators and embedded systems Developers.
 
@@ -514,7 +515,7 @@ This virtual memory approach was established in [Woosuk Kwon and colleagues' Pag
 > [!TIP]
 > **Field Notes from the Server Room Floor**
 > 
-> * **The Danger of `0.0.0.0` Binding & How to Expose Local Runtimes Safely**: When configuring local inference runtimes like Ollama (`OLLAMA_HOST=0.0.0.0`) or LM Studio ("Serve on Local Network"), the daemon binds to all available network interfaces. Because these engines were designed for friction-free local Developer workflows, their OpenAI-compatible endpoints do not enforce API keys or authentication by default. If your workstation is connected to a shared office Wi-Fi network, university LAN, or lab VLAN, anyone on that subnet can discover your port, consume 100% of your GPU compute, read your active chat context, or exhaust your system memory. Keep your local servers bound strictly to loopback (`127.0.0.1`) for local work. When you want to reach your home or lab GPU rig from a laptop or phone on the road, bind the daemon strictly to an encrypted Software-Defined Networking (SDN) overlay interface like [ZeroTier](https://www.zerotier.com/) or [Tailscale](https://tailscale.com/), which creates a mutually authenticated private mesh network between your personal devices without opening firewall ports. And if you are traveling somewhere where strict corporate, conference, or hotel firewalls block UDP VPN traffic, you can route the localhost port through an outbound-only [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) gated by Cloudflare Access Zero Trust policies (enforcing MFA or SSO authentication at the edge before a single request ever reaches your GPU).
+> * **The Danger of `0.0.0.0` Binding & How to Expose Local Runtimes Safely**: When configuring local inference runtimes like Ollama (`OLLAMA_HOST=0.0.0.0`) or LM Studio ("Serve on Local Network"), the daemon binds to all available network interfaces. Because these engines were designed for friction-free local Developer workflows, their OpenAI-compatible endpoints do not enforce API keys or authentication by default. If your workstation is connected to a shared office Wi-Fi network, university LAN, or lab VLAN, anyone on that subnet can discover your port, consume 100% of your GPU compute, read your active chat context, or exhaust your system memory. Keep your local servers bound strictly to loopback (`127.0.0.1`) for local work. When you want to reach your home or lab GPU rig from a laptop or phone on the road, bind the daemon strictly to an encrypted Software-Defined Networking (SDN) overlay interface like [ZeroTier](https://www.zerotier.com/) or [Tailscale](https://tailscale.com/), which creates a mutually authenticated private mesh network between your personal devices without opening firewall ports. And if you are traveling somewhere where strict corporate, conference, or hotel firewalls block UDP VPN traffic, you can route the localhost port through an outbound-only [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) gated by Cloudflare Access Zero Trust policies (enforcing MFA or SSO authentication at the edge before a single request ever reaches your GPU).
 > * **Managing GPU Compute Preemption**: Unlike CPUs with time-slicing preemptive multitasking, a GPU under heavy matrix multiplication will prioritize tensor kernels until the current execution block completes. If you run a local model on your primary workstation while also driving multiple 4K monitors, animated desktop wallpapers, or hardware-accelerated video editing software, you will experience stuttering, dropped display frames, or momentary UI freezing during prompt prefill. If you need 100% smooth desktop responsiveness while running background agent loops, offload the inference daemon to a dedicated headless machine or restrict the engine to a secondary GPU.
 
 ---

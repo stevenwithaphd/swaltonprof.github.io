@@ -126,15 +126,16 @@ Select a model tailored to your hardware profile, choosing from current 2026 ope
   ollama pull gemma4:e4b
   # Or for ultra-minimal hardware: ollama pull gemma4:e2b / ollama pull gemma2:2b
   ```
-* **For 12GB-16GB VRAM**: Pull a mid-sized 7B to 12B powerplant such as `gemma4:12b`, `qwen3-coder-next`, or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
+* **For 12GB-16GB VRAM**: Pull a mid-sized 7B to 12B powerplant such as `gemma4:12b` or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
   ```bash
   ollama pull qwen2.5-coder:7b
-  # Or 2026 releases: ollama pull gemma4:12b / ollama pull qwen3-coder-next
+  # Or 2026 release: ollama pull gemma4:12b
   ```
-* **For 24GB+ VRAM or 64GB-128GB Unified Memory (AMD Strix Halo / Nvidia DGX Spark / Apple Silicon)**: Pull a high-capacity dense or Mixture-of-Experts model such as `gemma4:26b` (MoE), `qwen3.8-flash-next`, or `qwen3.8:27b`:
+* **For 24GB+ VRAM or 64GB-128GB Unified Memory (AMD Strix Halo / Nvidia DGX Spark / Apple Silicon)**: Pull a high-capacity dense or Mixture-of-Experts model such as `gemma4:26b` (MoE), `qwen3.8:27b` (dense 27B), or on 64GB-128GB+ unified memory, `qwen3-coder-next` (~80B MoE, ~45-48GB in `Q4_K_M`) and on 128GB+ unified memory, `qwen3.8-flash-next` (~120GB in `Q4_K_M`):
   ```bash
   ollama pull gemma4:26b
   # Or dense 27B: ollama pull qwen3.8:27b
+  # Or on 64GB-128GB+ unified memory: ollama pull qwen3-coder-next
   ```
 
 Observe the progress bar as Ollama streams the quantized GGUF layers directly to your disk cache.
@@ -310,7 +311,7 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
     try:
         if not stream:
             # Non-streaming benchmark
-            start_time = time.time()
+            start_time = time.perf_counter()
             response = client.chat.completions.create(
                 model=model_name,
                 messages=[
@@ -320,13 +321,28 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
                 temperature=0.3,
                 max_tokens=1024
             )
-            total_time = time.time() - start_time
+            total_time = time.perf_counter() - start_time
 
-            reply = response.choices[0].message.content or ""
-            reasoning = getattr(response.choices[0].message, "reasoning_content", None) or getattr(response.choices[0].message, "reasoning", None) or ""
-            completion_tokens = response.usage.completion_tokens if response.usage else len(reply.split())
+            choices = getattr(response, "choices", None)
+            message = choices[0].message if choices else None
+            raw_content = getattr(message, "content", None) if message else None
+            reply = raw_content if isinstance(raw_content, str) else ""
+            rc = getattr(message, "reasoning_content", None) if message else None
+            r = getattr(message, "reasoning", None) if message else None
+            reasoning = (rc if isinstance(rc, str) and rc.strip() else "") or (r if isinstance(r, str) and r.strip() else "")
+            usage = getattr(response, "usage", None)
+            raw_tokens = getattr(usage, "completion_tokens", None) if usage else None
+            if isinstance(raw_tokens, int) and not isinstance(raw_tokens, bool) and raw_tokens >= 0:
+                completion_tokens = raw_tokens
+                tokens_label = f"{completion_tokens}"
+                rate_label = "tokens/second (end-to-end, includes prefill/load overhead)"
+            else:
+                fallback_text = reply.strip() or reasoning.strip()
+                completion_tokens = len(fallback_text.split())
+                tokens_label = f"{completion_tokens} (estimated words; server omitted completion_tokens)"
+                rate_label = "estimated words/second (end-to-end, includes prefill/load overhead)"
 
-            if reasoning and not reply.strip():
+            if reasoning.strip() and not reply.strip():
                 print("--- Thinking / Reasoning Trace (Model spent token budget in reasoning) ---")
                 print(reasoning.strip())
                 print("--------------------------------------------------------------------------\n")
@@ -335,17 +351,23 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
                 print(reply.strip())
                 print("------------------------\n")
 
-            tok_sec = completion_tokens / total_time if total_time > 0 else 0
-            print(f"[+] Total Duration         : {total_time:.2f} seconds")
-            print(f"[+] Completion Tokens      : {completion_tokens}")
-            print(f"[+] Generation Throughput  : {tok_sec:.2f} tokens/second")
+            print(f"[+] Total Duration         : {total_time:.2f} seconds (end-to-end, includes prefill/load overhead)")
+            print(f"[+] Completion Tokens      : {tokens_label}")
+            if total_time <= 0:
+                print("[+] Generation Throughput  : N/A (elapsed duration was 0s)")
+            elif total_time < 0.001:
+                print(f"[+] Generation Throughput  : N/A (elapsed duration too short: {total_time * 1000:.3f} ms)")
+            else:
+                tok_sec = completion_tokens / total_time
+                print(f"[+] Generation Throughput  : {tok_sec:.2f} {rate_label}")
 
         else:
             # Streaming benchmark (Measures Time to First Token)
-            start_time = time.time()
+            start_time = time.perf_counter()
             first_token_time = None
+            last_token_time = None
             token_count = 0
-            collected_chunks = []
+            current_section = None
 
             response = client.chat.completions.create(
                 model=model_name,
@@ -360,27 +382,62 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
 
             print("--- Live Streaming Output ---")
             for chunk in response:
-                delta_obj = chunk.choices[0].delta if chunk.choices else None
-                delta = (delta_obj.content if delta_obj and delta_obj.content else None) or getattr(delta_obj, "reasoning_content", None) or getattr(delta_obj, "reasoning", None)
-                if delta:
-                    if first_token_time is None:
-                        first_token_time = time.time()
-                    sys.stdout.write(delta)
-                    sys.stdout.flush()
-                    collected_chunks.append(delta)
-                    token_count += 1
+                choices = getattr(chunk, "choices", None)
+                delta_obj = choices[0].delta if choices else None
+                raw_content_delta = getattr(delta_obj, "content", None) if delta_obj else None
+                content_delta = raw_content_delta if isinstance(raw_content_delta, str) and raw_content_delta else None
+                rc = getattr(delta_obj, "reasoning_content", None) if delta_obj else None
+                r = getattr(delta_obj, "reasoning", None) if delta_obj else None
+                if isinstance(rc, str) and rc.strip():
+                    reasoning_delta = rc
+                elif isinstance(r, str) and r.strip():
+                    reasoning_delta = r
+                else:
+                    reasoning_delta = rc if isinstance(rc, str) and rc else (r if isinstance(r, str) and r else None)
+
+                if not content_delta and not reasoning_delta:
+                    continue
+
+                chunk_time = time.perf_counter()
+                if first_token_time is None:
+                    first_token_time = chunk_time
+                last_token_time = chunk_time
+                token_count += 1
+
+                if reasoning_delta:
+                    if current_section is None:
+                        sys.stdout.write("--- Thinking / Reasoning Trace ---\n")
+                    elif current_section != "reasoning":
+                        sys.stdout.write("\n\n--- Thinking / Reasoning Trace ---\n")
+                    current_section = "reasoning"
+                    sys.stdout.write(reasoning_delta)
+
+                if content_delta:
+                    if current_section == "reasoning":
+                        sys.stdout.write("\n\n--- Response Content ---\n")
+                    current_section = "content"
+                    sys.stdout.write(content_delta)
+
+                sys.stdout.flush()
             print("\n-----------------------------\n")
 
-            end_time = time.time()
-            total_time = end_time - start_time
-            ttft = (first_token_time - start_time) if first_token_time else total_time
-            decode_time = (end_time - first_token_time) if first_token_time else total_time
-            tok_sec = token_count / decode_time if decode_time > 0 else 0
+            end_time = time.perf_counter()
+            decode_time = (last_token_time - first_token_time) if (first_token_time is not None and last_token_time is not None) else 0.0
 
-            print(f"[+] Time to First Token (TTFT) : {ttft:.3f} seconds (Prefill Latency)")
+            if first_token_time is None:
+                print("[+] Time to First Token (TTFT) : N/A (no content or reasoning chunks received)")
+            else:
+                ttft = first_token_time - start_time
+                print(f"[+] Time to First Token (TTFT) : {ttft:.3f} seconds (Prefill Latency)")
             print(f"[+] Active Decode Duration     : {decode_time:.2f} seconds")
             print(f"[+] Chunks Received            : {token_count}")
-            print(f"[+] Streaming Throughput       : {tok_sec:.2f} chunks/second")
+            if token_count < 2:
+                print("[+] Streaming Throughput       : N/A (need at least 2 chunks to measure decode rate)")
+            elif decode_time < 0.001:
+                print(f"[+] Streaming Throughput       : N/A (decode interval too short: {decode_time * 1000:.3f} ms)")
+            else:
+                tok_sec = (token_count - 1) / decode_time
+                print(f"[+] Streaming Throughput       : {tok_sec:.2f} chunks/second")
 
     except Exception as exc:
         print(f"\n[FAIL] Error communicating with endpoint {base_url}: {exc}")
@@ -440,7 +497,7 @@ if __name__ == "__main__":
    ```bash
    python local_api_test.py --endpoint http://localhost:11434/v1 --model gemma4:e4b --stream
    ```
-   Notice the breakdown between **Time to First Token (TTFT)** (which reflects prompt prefill latency) and the **Streaming Throughput** (which reflects memory-bandwidth decode speed), as analyzed in [Hugging Face's LLM inference performance guide](https://huggingface.co/docs/transformers/main/en/perf_infer_gpu_one).
+   Notice the breakdown between **Time to First Token (TTFT)** (which reflects prompt prefill latency) and the **Streaming Throughput** (which reflects memory-bandwidth decode speed), as analyzed in [Hugging Face's LLM inference performance guide](https://huggingface.co/docs/transformers/main/optimization_overview).
 
    **Understanding Chunks Versus Tokens in Streaming Telemetry**:
    In non-streaming execution, the endpoint returns an exact token count in `response.usage.completion_tokens`, allowing us to calculate true `tokens/second`. In streaming mode over Server-Sent Events (SSE), the client receives incremental textual deltas (`chunk.choices[0].delta.content`). While Ollama's runtime frequently packages individual Byte-Pair Encoding tokens into discrete SSE chunks for standard English prose, an SSE delta is an HTTP streaming chunk rather than a guaranteed 1:1 BPE token boundary. For that reason, `local_api_test.py` transparently records `chunks/second` during streaming runs to maintain rigorous operational precision.

@@ -68,7 +68,7 @@ This module is split into two sections with a natural **mid-module stopping poin
 
 # Module Overview & Objectives
 
-In security and enterprise IT operations, making an operational decision based on hallucinated data can lead to severed network trunks, locked-out Domain Admins, or active breach exploitation. This module introduces **Grounded Intelligence**: using specialized frontier environments that mathematically constrain LLM output to verified organizational knowledge.
+In security and enterprise IT operations, making an operational decision based on hallucinated data can lead to severed network trunks, locked-out Domain Admins, or active breach exploitation. This module introduces **Grounded Intelligence**: using specialized frontier environments that architecturally constrain LLM output to verified organizational knowledge.
 
 By the end of this module, Practitioners will be able to:
 
@@ -84,15 +84,15 @@ By the end of this module, Practitioners will be able to:
 
 In the common online chatbots, when you ask a technical question, the model draws freely from its general pre-trained weights, and may access live internet searches, alongside doing a bunch of other stuff you may not be aware of. While great for general coding or drafting, this open behavior is dangerous when analyzing proprietary network topologies, vendor contracts, or compliance frameworks. The model will gladly fill in knowledge gaps with plausible-sounding fiction and not even tell you it made that contract clause up.
 
-[Google NotebookLM](https://notebooklm.google.com/) takes the opposite architectural approach: **Closed-Domain Retrieval-Augmented Generation (RAG)**. When you create a notebook, you build a sealed, isolated knowledge container. NotebookLM bounds its attention mechanism strictly to the source material you upload. An example is that you can populate a Notebook with information about the Declaration of Independence, ask when it was signed, and get 1776 (along with the sources it is citing). You can then upload a basic txt file stating the signature occurred in 1886 and NotebookLM will change its output to something along the lines of "most sources indicate 1776, but a single file appears to state 1886". If you ask it about the Constitution, it will mention that its sources only have information regarding the Declaration of Independence. It is built atop Google's frontier Gemini multimodal architecture and actively receives capability enhancements. Keep an eye on the Google Blog or just log in regularly to see what is new. NotebookLM can also receive its own mini-system prompts to steer its tone and output formatting.
+[Google Gemini Notebook](https://notebook.google.com/) (formerly **NotebookLM**, rebranded on July 16, 2026; legacy links redirect automatically) takes the opposite architectural approach: **Closed-Domain Retrieval-Augmented Generation (RAG)**. When you create a notebook, you build a sealed, isolated knowledge container. NotebookLM bounds its attention mechanism strictly to the source material you upload. An example is that you can populate a Notebook with information about the Declaration of Independence, ask when it was signed, and get 1776 (along with the sources it is citing). You can then upload a basic txt file stating the signature occurred in 1886 and NotebookLM will change its output to something along the lines of "most sources indicate 1776, but a single file appears to state 1886". If you ask it about the Constitution, it will mention that its sources only have information regarding the Declaration of Independence. It is built atop Google's frontier Gemini multimodal architecture and actively receives capability enhancements. Keep an eye on the Google Blog or just log in regularly to see what is new. NotebookLM can also receive its own mini-system prompts to steer its tone and output formatting.
 
 * **Zero-Hallucination Boundaries**: If an answer cannot be derived directly from your uploaded sources, the model will not guess. It will explicitly tell you that the information is not present in your files.
 * **Preserving Original Context**: Unlike public chat interfaces that silently compress or discard older parts of a prompt, NotebookLM leverages Google's massive context window infrastructure to index your documents without diluting critical fine print.
 
 ### Cross-Platform Equivalents
 
-* **ChatGPT**: [OpenAI Custom GPTs with Knowledge Files](https://help.openai.com/en/articles/8554397-creating-a-gpt) (with Web Browsing toggled off to enforce closed document retrieval).
-* **Claude**: [Anthropic Claude Projects & Project Knowledge](https://support.anthropic.com/en/articles/9517075-what-are-projects) (uploading reference docs and specifying in project instructions to answer strictly from provided knowledge).
+* **ChatGPT**: [OpenAI Custom GPTs with Knowledge Files](https://help.openai.com/en/articles/8554397-creating-and-editing-gpts) (with Web Browsing toggled off to enforce closed document retrieval).
+* **Claude**: [Anthropic Claude Projects & Project Knowledge](https://support.claude.com/en/articles/9517075-what-are-projects) (uploading reference docs and specifying in project instructions to answer strictly from provided knowledge).
 * **Microsoft Copilot**: [Microsoft Copilot Studio Knowledge Sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio) (restricting generative answers strictly to designated SharePoint repositories or uploaded compliance PDFs).
 
 ### Interactive Inline Citations & Verifiability
@@ -112,7 +112,7 @@ You can drop in almost anything containing text or spoken word, and you can mix 
 
 > [!TIP]
 > **Pro-Tip: Bypassing Source Limits with Local Batch Merging**
-> Depending on your account tier, NotebookLM enforces quotas on the total number of individual source files per notebook, as well as per-source size limits (which Google frequently updates; check the [NotebookLM Help Center](https://support.google.com/notebooklm) for current ceilings). If you have dozens of individual policy markdown files, meeting transcripts, or vendor whitepapers, do not waste money upgrading subscriptions just for additional file slots.
+> Depending on your account tier, NotebookLM enforces quotas on the total number of individual source files per notebook, as well as per-source size limits (which Google frequently updates; check the [Gemini Notebook Help Center](https://support.google.com/gemininotebook/) for current ceilings). If you have dozens of individual policy markdown files, meeting transcripts, or vendor whitepapers, do not waste money upgrading subscriptions just for additional file slots.
 > 
 > Instead, have an LLM write you a quick Python or PowerShell script on your local machine to batch-concatenate multiple PDFs or Markdown documents into unified master files before uploading. Consolidating cleanly formatted text lets you ingest massive document libraries into a single notebook without hitting platform source caps.
 
@@ -192,7 +192,7 @@ NotebookLM provides a left-hand **Sources** panel displaying every document, URL
 
 ## From Sealed Tanks to Custom Cruise Control: What is a Gem?
 
-In Section 2.1, we explored how Google NotebookLM acts as a sealed fuel tank: a closed-domain RAG container where queries are mathematically constrained to uploaded sources. If information is not in the notebook, it does not exist to the model.
+In Section 2.1, we explored how Google NotebookLM acts as a sealed fuel tank: a closed-domain RAG container where queries are retrieval-constrained to uploaded sources. If information is not in the notebook, it does not exist to the model.
 
 While that zero-guesswork boundary is invaluable for auditing static compliance policies and vendor contracts, real-world IT and security workflows require more than passive retrieval. You often need an engine that can:
 
@@ -220,8 +220,8 @@ The underlying mechanics of configuring a custom agent are nearly identical acro
 | Platform | Feature Name | Implementation Primitive |
 |---|---|---|
 | **Google Gemini** | [Gem Manager / Gems](https://gemini.google.com) | System Instructions + Knowledge Uploads + Workspace Tools |
-| **OpenAI ChatGPT** | [Custom GPTs](https://help.openai.com/en/articles/8554397-creating-a-gpt) | System Instructions + Knowledge Files + Actions / Web Browsing |
-| **Anthropic Claude** | [Claude Projects](https://support.anthropic.com/en/articles/9517075-what-are-projects) | Project Instructions + Project Knowledge Files + Artifacts |
+| **OpenAI ChatGPT** | [Custom GPTs](https://help.openai.com/en/articles/8554397-creating-and-editing-gpts) | System Instructions + Knowledge Files + Actions / Web Browsing |
+| **Anthropic Claude** | [Claude Projects](https://support.claude.com/en/articles/9517075-what-are-projects) | Project Instructions + Project Knowledge Files + Artifacts |
 | **Microsoft Copilot** | [Copilot Studio Agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio) | Agent Instructions + Knowledge Sources + Power Platform Connectors |
 
 Whether you configure a Gem, a Custom GPT, or a Claude Project, you are configuring the exact same architectural components: an identity, an operational context, reference knowledge files, positive output schemas, and explicit fallback protocols.
@@ -331,7 +331,7 @@ If you tell an LLM *"Do not write messy notes and do not forget to include the u
 
 What should the model do when critical information is missing from the prompt or reference files?
 
-Without explicit fallback rules, an open-world model will synthesize plausible-sounding fiction (what a human would call a bold faced lie). If a user asks to escalate a ticket to a department that does not exist in the uploaded directory, an unconstrained model might hallucinate an email like `quantum-support@company.com`.
+Without explicit fallback rules, an open-world model will synthesize plausible-sounding fiction (what a human would call a bald-faced lie). If a user asks to escalate a ticket to a department that does not exist in the uploaded directory, an unconstrained model might hallucinate an email like `quantum-support@company.com`.
 
 By populating deterministic fallback rules (`"If no matching team is found in the CSV, output 'ESCALATION_TEAM_NOT_FOUND'"`), you force the model to fail safely and visibly rather than quietly fabricating data.
 

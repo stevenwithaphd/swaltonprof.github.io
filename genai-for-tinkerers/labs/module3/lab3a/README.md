@@ -293,7 +293,7 @@ The legacy script uses naive whitespace splitting (`line.split(" ")`) and hardco
 
 ![Legacy Log Triage Terminal Success](/genai-for-tinkerers/images/legacy_log_triage_terminal_success.webp){: style="display: block; width: 100%; max-width: 650px; margin: 1.25rem auto 1.5rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.15);" }
 
-    Notice that both UDP and TCP queries to `8.8.4.4` are flagged, while `8.8.8.8` queries (both UDP and TCP) are recognized as authorized baseline traffic and not alerted.
+Notice that both UDP and TCP queries to `8.8.4.4` are flagged, while `8.8.8.8` queries (both UDP and TCP) are recognized as authorized baseline traffic and not alerted.
 5. **Automated Self-Correction (If Needed)**: If the agent's first attempt misses TCP queries or mishandles trailing comment lines, observe how the agent reads the execution output, formulates an atomic fix, and re-runs until the triage logic is verified.
 
 <details>
@@ -486,15 +486,15 @@ Submit the following items to your Instructor or learning management system:
 | **4. Execution Walkthrough** | Final `walkthrough.md` artifact. | Includes terminal command proof showing passing output. |
 | **5. Session Transcript Excerpt** | First 30 lines of `transcript.jsonl`. | Verifies planning mode compliance before tool execution. |
 
-</div>
-
 <div class="module-nav">
   <a href="/genai-for-tinkerers/Module3.html" class="module-nav-link prev">
     <span class="module-nav-label">Return to Module</span>
-    <span class="module-nav-title">Module 3: Agentic IDEs & AI Pair Programming</span>
+    <span class="module-nav-title">← Module 3: Agentic IDEs & AI Pair Programming</span>
   </a>
   <a href="/genai-for-tinkerers/labs/module3/lab3b/" class="module-nav-link next">
     <span class="module-nav-label">Next Lab</span>
-    <span class="module-nav-title">Lab 3B: Custom SecOps Triage Skill</span>
+    <span class="module-nav-title">Lab 3B: Custom SecOps Triage Skill →</span>
   </a>
+</div>
+
 </div>

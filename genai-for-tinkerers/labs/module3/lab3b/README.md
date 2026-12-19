@@ -55,7 +55,7 @@ permalink: /genai-for-tinkerers/labs/module3/lab3b/
 
 The lab architecture is staged in this directory:
 * `AGENTS.md`: Master workspace operational rules and guardrails.
-* `advisory_raw.txt`: Incoming raw unformatted vendor security bulletin.
+* `advisory_raw.txt`: Synthetic, fictional vendor security bulletin (`CVE-2026-44910` / EdgeOS v14.2) created strictly for lab training.
 * `.agents/skills/soc-cve-triage/SKILL.md`: Modular custom skill playbook with YAML frontmatter.
 * `.agents/skills/soc-cve-triage/scripts/cve_validator.py`: Local deterministic helper script for CVE validation.
 

@@ -72,7 +72,7 @@ Taking full control of your inference stack. Profile VRAM math, navigate GGUF qu
 <span class="badge badge-green">Ollama & Tool Runners</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
-### [Module 5: Custom Autonomous Agent Harnesses & Tool Runners (Coming Soon)](/genai-for-tinkerers/Module5.html)
+### Module 5: Custom Autonomous Agent Harnesses & Tool Runners (Coming Soon)
 
 Building harnesses with Ollama and PowerShell/Python tool runners. Maximize the capabilities of an on-device model via targeted skills and constraints that you can have near full control over.
 
@@ -84,7 +84,7 @@ Building harnesses with Ollama and PowerShell/Python tool runners. Maximize the 
 <span class="badge badge-teal">SQLite WAL & Hybrid RRF</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
-### [Module 6: Enterprise Cognitive Memory & Hybrid RAG Architecture (Coming Soon)](/genai-for-tinkerers/Module6.html)
+### Module 6: Enterprise Cognitive Memory & Hybrid RAG Architecture (Coming Soon)
 
 Constructing persistent memory engines and your own personal GenAI solution to continue driving the benefits of GenAI offline.
 
@@ -96,7 +96,7 @@ Constructing persistent memory engines and your own personal GenAI solution to c
 <span class="badge badge-blue">Prompt Guard & Triage</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
-### [Module 7: AI-Augmented Workflows & Automation (Coming Soon)](/genai-for-tinkerers/Module7.html)
+### Module 7: AI-Augmented Workflows & Automation (Coming Soon)
 
 Explore ways to turn everything you have created thus far into an autonomous agent that can help lighten everyday tasks and maybe one day, when you need it, help you with much more critical tasks.
 
@@ -108,7 +108,7 @@ Explore ways to turn everything you have created thus far into an autonomous age
 <span class="badge badge-purple">Enterprise Production</span>
 <span class="badge badge-amber">Capstone Project</span>
 
-### [Module 8: Capstone: Enterprise AI Agent & Course Wrap-Up (Coming Soon)](/genai-for-tinkerers/Module8.html)
+### Module 8: Capstone: Enterprise AI Agent & Course Wrap-Up (Coming Soon)
 
 The final proving ground: Bring it all together and explore documenting it, writing up your own journey, and developing a plan to either integrate in your personal life or make a pitch at work.
 

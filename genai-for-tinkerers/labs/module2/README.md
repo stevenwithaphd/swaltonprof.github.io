@@ -4,18 +4,20 @@ title: "Lab 2B: Building a Production Tier 1.5 Help Desk Mentor Gem"
 permalink: /genai-for-tinkerers/labs/module2/
 ---
 
+<div class="card" markdown="1">
+
 # Lab 2B: Building a Production Tier 1.5 Help Desk Mentor Gem
 
-**Module:** Module 2: Grounded Enterprise Intelligence: NotebookLM & Gems  
-**Target Environment:** Google Gemini (Advanced/Enterprise) & Google NotebookLM  
+**Module:** Module 2: Grounded GenAI Usage: NotebookLM & Gems  
+**Target Environment:** Google Gemini (Advanced/Enterprise) & Google Gemini Notebook (formerly NotebookLM)  
 **Estimated Completion Time:** 45 Minutes  
 
 ---
 
 ## Lab Objectives
 1. Configure and deploy a custom **Tier 1.5 Help Desk Mentor & Ticket Assistant** Gem using a structured YAML specification.
-2. Ground the Gem with technical runbooks ([sample_helpdesk_sops.md](./sample_helpdesk_sops.md)) and customer communication guidelines ([manager_engagement_guide.md](./manager_engagement_guide.md)).
-3. Test deterministic contact and team lookup using an uploaded escalation roster ([sample_escalation_roster.csv](./sample_escalation_roster.csv)).
+2. Ground the Gem with technical runbooks from [sample_helpdesk_sops.md](./sample_helpdesk_sops.md) and customer communication guidelines in [manager_engagement_guide.md](./manager_engagement_guide.md).
+3. Test deterministic contact and team lookup using the uploaded escalation roster in [sample_escalation_roster.csv](./sample_escalation_roster.csv).
 4. Validate strict four-section output structuring, jargon-free client messaging, and explicit missing-data error handling.
 
 ---
@@ -32,7 +34,7 @@ permalink: /genai-for-tinkerers/labs/module2/
 
 ### Part 1: Configuring the Custom Gem in Google Gemini
 
-1. Navigate to **Google Gemini** ([gemini.google.com](https://gemini.google.com)).
+1. Navigate to **Google Gemini** at [gemini.google.com](https://gemini.google.com).
 2. In the left navigation sidebar, click on **Gems** → **New Gem** (or **Gem Manager**).
 3. Set the Gem Name: `Tier 1.5 Help Desk Mentor`.
 4. Open [helpdesk_mentor_gem_template.yaml](./helpdesk_mentor_gem_template.yaml), copy the entire YAML content, and paste it into the **Instructions** box.
@@ -92,4 +94,6 @@ The user needs specialized access to the 'Quantum Cryptography Research Group'. 
 | **CSV Escalation Lookup** | Escalation contacts match `sample_escalation_roster.csv` exactly without invented names or emails. | [ ] |
 | **Missing-Data Fallback Test** | Querying a non-existent team returns `ESCALATION_TEAM_NOT_FOUND` rather than a hallucinated email. | [ ] |
 | **Advisory Disclaimer** | Response always ends with the mandatory mentor advisory notice. | [ ] |
+
+</div>
 

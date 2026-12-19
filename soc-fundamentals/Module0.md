@@ -24,7 +24,7 @@ Cybersecurity education is flooded with fast-track promises, unrealistic showroo
 
 This curriculum is organized into five core technical modules, each addressing a distinct operational domain within modern security operations:
 
-* **[Module 1: Introduction to the SOC](/soc-fundamentals/Module1.html):** What a Security Operations Center actually does once you ignore away movie hacking scenes and vendor presentations. How security programs emerge through messy organizational stages from sole proprietors to fully centralized defense operations. The tiered staffing hierarchy from Junior Analyst to CISO, balancing operational visibility against business constraints.
+* **[Module 1: Introduction to the SOC](/soc-fundamentals/Module1.html):** What a Security Operations Center actually does once you strip away movie hacking scenes and vendor presentations. How security programs emerge through messy organizational stages from sole proprietors to fully centralized defense operations. The tiered staffing hierarchy from Junior Analyst to CISO, balancing operational visibility against business constraints.
 * **[Module 2: Endpoint Defense](/soc-fundamentals/Module2.html):** How modern remote work fractures the traditional corporate perimeter and forces Defenders to protect laptops, workstations, and servers directly. The role of Endpoint Detection and Response (EDR) as a behavioral junkyard dog across Windows, macOS, and Linux environments. How attack surface reduction, application whitelisting, and disciplined vulnerability management limit Adversary footholds before an alert ever fires.
 * **[Module 3: Mobile Defense](/soc-fundamentals/Module3.html):** Why smartphones and tablets represent an operational wild west mixing personal user noise with sensitive corporate data. How operating system containerization (Apple User Enrollment and Android Enterprise Work Profiles) balances threat visibility against employee privacy. How service-level access controls, tenant restrictions, and conditional access policies protect data when the physical hardware cannot be fully controlled.
 * **[Module 4: Network Defense](/soc-fundamentals/Module4.html):** Why the wire never lies, even as marketing pushes for perimeter-less zero-trust environments. Navigating choke points across OSI Layers 1 through 4, historical BGP hijacking incidents, and the looming reality of harvest-now-decrypt-later quantum data hoarding. Managing the shrinking lifespan of TLS certificates and knowing when to drop to the command line for raw packet capture analysis.
@@ -52,14 +52,14 @@ If you want to pace yourself or mimic a self-guided course, use the syllabus map
 | **Week 10** | | **Module 3:** Mobile Controls & Conditional Access | Enforce baseline mobile posture checks and apply service-level Conditional Access gates when physical hardware cannot be managed. |
 | **Week 11** | **Week 6** | **Module 4:** The Wire, Physical Media, & Layer 2 | Evaluate physical media constraints (copper/fiber/RF) and isolate broadcast domains using Layer 2 VLAN segmentation. |
 | **Week 12** | | **Module 4:** Layer 3 Routing, BGP, & Choke Points | Minimize subnet blast radii, analyze BGP route hijacking, evaluate quantum data hoarding risks, and enforce NGFW choke points. |
-| **Week 13** | **Week 7** | **Module 4:** PKI Expirations & Packet Analysis | Plan for the 45-day TLS certificate reduction roadmap via ACME automation, and triage raw PCAP captures using `tcpdump` and Wireshark. |
+| **Week 13** | **Week 7** | **Module 4:** PKI Expirations & Packet Analysis | Plan for the 47-day TLS certificate reduction roadmap (CA/Browser Forum Ballot SC-081) via ACME automation, and triage raw PCAP captures using `tcpdump` and Wireshark. |
 | **Week 14** | | **Module 5:** The Single-Pane Myth & SIEM Economics | Evaluate the operational friction of multi-tool environments and calculate cost vs. searchability across hot, warm, and cold SIEM storage tiers. |
 | **Week 15** | **Week 8** | **Module 5:** Telemetry Pipelines & Normalization | Route and reduce log volume using Cribl/Vector, normalize field schemas with OCSF/ECS, and write portable detection logic using Sigma. |
 | **Week 16** | | **Module 5 & Course Synthesis:** Automation & Scripting | Deploy SOAR playbooks with safe containment guardrails, build custom API glue scripts, and preserve human-in-the-loop operational judgment. |
 
 # The Myth of "Entry-Level" Cybersecurity
 
-Much of the marketing surrounding cybersecurity degrees, fast-track bootcamps, and certification guarantees promises immediate, high-paying jobs straight out of a twelve-week program. This marketing is akin to selling shovels during a gold rush, and, unfortunately, I am the Manager tell you that the gold vein is empty and now requires a backhoe. 
+Much of the marketing surrounding cybersecurity degrees, fast-track bootcamps, and certification guarantees promises immediate, high-paying jobs straight out of a twelve-week program. This marketing is akin to selling shovels during a gold rush, and, unfortunately, I am the Manager telling you that the gold vein is empty and now requires a backhoe. 
 
 The operational reality is that **cybersecurity is a mid-tier IT profession**. You simply cannot defend an environment you do not understand. To defend a Windows network, you must understand Active Directory, Kerberos authentication, and Group Policy. To defend a Linux server, you must understand systemd, kernel logging, and file permissions. To defend a network, you must master the mechanics of TCP/IP, routing tables, and DNS.
 
@@ -113,7 +113,7 @@ When entering cybersecurity, the sheer volume of available documentation, whitep
 
 The "librarian effect" is a common trap where an aspiring professional spends most of their time collecting, organizing, and bookmarking whitepapers, tools, and courses without actually reading, digesting, or building with them. Think the person who purchases every "hacking bundle" on Humble Bundle but never actually installs Kali Linux, runs a single tool, or ever actually reads what they purchased. 
 
-I will admit openly: **I suffer from this exact same problem myself.** Having a hundred unread browser bookmarks, a folder of downloaded PDFs, and a loading reading list does not make you a competent professional. What builds competence is opening one document, sitting with the technical friction, and working through the concepts until you understand them. It sucks at times, it may be a chore, but it is required for skill and subsequent career growth.
+I will admit openly: **I suffer from this exact same problem myself.** Having a hundred unread browser bookmarks, a folder of downloaded PDFs, and a looming reading list does not make you a competent professional. What builds competence is opening one document, sitting with the technical friction, and working through the concepts until you understand them. It sucks at times, it may be a chore, but it is required for skill and subsequent career growth.
 
 ## The "Pulse and Glide" Learning Rhythm
 
@@ -133,7 +133,7 @@ In your early career, your primary goal is simply to solve real problems and car
 However, as you progress across your career, being an adaptable **Generalist ("the fixer")** is often far more valuable than being a hyper-specialized **specialist "scalpel"**:
 
 * **The Scalpel:** Can dissect one obscure kernel race condition in minutes, but has no understanding of how identity providers, enterprise routing, or business workflows connect together. You will find the CCIE network savant who can't be bothered to understand basic Linux concepts, or the person who has stayed heads down in Windows for so long that they can't begin to imagine how another OS operates. While you may find these individuals outside of large environments, they are most often found in the largest organizations on earth where business needs require them to focus on a single domain of expertise.
-* **The Fixer:** Understands how systems interact across domains, can troubleshoot ambiguous enterprise disasters, and can solve virtually any operational challenge given enough time. The fixer is the one being asked to figure out why the VPN, the AD, the database, and the web application all suddenly stopped talking to each other. You may hear these individuals called System Administrators and they are often present in smaller environments.
+* **The Fixer:** Understands how systems interact across domains, can troubleshoot ambiguous enterprise disasters, and can solve virtually any operational challenge given enough time. The fixer is the one being asked to figure out why the VPN, the AD, the database, and the web application all suddenly stopped talking to each other. You may hear these individuals called Systems Administrators and they are often present in smaller environments.
 
 Ultimately, in cybersecurity and IT, we get paid for what we can actually accomplish and protect, not the arbitrary titles on our badges. The Scalpel may be the go-to when the right scenario arises, but the Fixer is akin to a universal solvent, who can be slotted in wherever and solves things when given enough time.
 
@@ -155,7 +155,7 @@ The landscape banners and visual sigils across this site were generated using AI
 
 ## A Final Challenge to the Student
 
-I encourage you to intentionally leverage GenAI tools to assist your own learning. Print these modules to PDF and upload them into Google NotebookLM to generate audio overviews for your commute. Prompt an AI model to quiz you on key differences between MITRE ATT&CK and D3FEND, or even vibe code something based off this content.
+I encourage you to intentionally leverage GenAI tools to assist your own learning. Print these modules to PDF and upload them into Google Gemini Notebook (formerly NotebookLM) to generate audio overviews for your commute. Prompt an AI model to quiz you on key differences between MITRE ATT&CK and D3FEND, or even vibe code something based off this content.
 
 True cybersecurity mastery is rooted in an innate, unrelenting human curiosity to take systems apart, understand how they work, and build the defenses necessary to protect them. Use every tool at your disposal, embrace the grind, and enjoy the journey.
 

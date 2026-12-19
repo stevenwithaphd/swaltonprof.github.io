@@ -10,3 +10,18 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+# Private agent skills, writing voice, ghostwriter, and local config
+# (Keep .agents/ and .gemini/ anchored to repo root and avoid bare *skill*
+# so published course lab files in genai-for-tinkerers/labs/ remain tracked.)
+/.agents/
+/.gemini/
+/education/
+/_local/
+/scripts/preview-server.mjs
+*voice*
+*ghostwriter*
+*.local.*
+
+# Synology and OS metadata
+@eaDir/
+.DS_Store

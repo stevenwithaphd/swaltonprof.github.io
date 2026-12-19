@@ -39,7 +39,7 @@ An honest look at the realities of modern Security Operations Centers. Move past
 
 ### [GenAI for Tinkerers](/genai-for-tinkerers/)
 
-Bridging the gap between theoretical AI computer science and real-world IT systems operations. Learn how GenAI works, how to become power user+ with it, and hopefully walk away with the fundamental required to go deeper and build your own agentic solution leveraging the cloud of just locally ran open-weight models.
+Bridging the gap between theoretical AI computer science and real-world IT systems operations. Learn how GenAI works, how to become power user+ with it, and hopefully walk away with the fundamentals required to go deeper and build your own agentic solution using the cloud or locally run open-weight models.
 
 <a href="/genai-for-tinkerers/" class="btn-cta">Explore GenAI for Tinkerers →</a>
 

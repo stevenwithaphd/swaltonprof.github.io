@@ -37,7 +37,7 @@ function isExcluded(filePath) {
   if (!rel || rel === '') return false;
 
   const segments = rel.split(/[\\/]/);
-  const forbidden = ['.git', 'node_modules', 'education', '.gemini'];
+  const forbidden = ['.git', 'node_modules', 'education', '.gemini', '.agents', '_local'];
   for (const f of forbidden) {
     if (segments.includes(f)) return true;
   }
