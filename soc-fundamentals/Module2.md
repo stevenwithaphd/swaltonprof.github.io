@@ -7,6 +7,14 @@ description: The Endpoint, uh, finds a way. They move, painfully, dangerously. T
 
 <div class="content-header">Module 2: Endpoint Defense</div>
 
+<div class="breadcrumbs">
+  <a href="/">Home</a>
+  <span class="separator">/</span>
+  <a href="/soc-fundamentals/">SOC Fundamentals</a>
+  <span class="separator">/</span>
+  <span class="current">Module 2</span>
+</div>
+
 <div class="card" markdown="1">
 
 ![Module 2: Endpoint Defense](/soc-fundamentals/images/banner_module2.webp){: style="display: block; width: 100%; max-width: 900px; margin: 0 auto 1.75rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);" }
@@ -86,5 +94,16 @@ While a comprehensive software inventory identifies what applications exist with
 # The Reality of Endpoint Defense
 
 Endpoint defense is the literal frontline of the modern enterprise. Securing these assets requires far more than deploying an expensive EDR agent and expecting it to autonomously catch the Adversary. It demands a strict mastery of IT fundamentals, a willingness to endure the organizational friction of enforcing administrative restrictions, and the discipline to aggressively patch critical vulnerabilities. The SOC cannot function in a vacuum; Analysts must intimately understand the underlying mechanics of the operating systems they monitor to distinguish between normal administrative chaos and an active breach; they must also be able to work with their peers in other domains without being seen as a security zealot. If you cannot secure the endpoint, the Attacker already owns a foothold. As we shift focus to mobile devices and broader network monitoring in the subsequent modules, remember that a compromised endpoint is almost always the genesis of a total organizational failure.
+
+<div class="module-nav">
+  <a href="/soc-fundamentals/Module1.html" class="module-nav-link prev">
+    <span class="module-nav-label">Previous Module</span>
+    <span class="module-nav-title">← Module 1: Introduction to the SOC</span>
+  </a>
+  <a href="/soc-fundamentals/Module3.html" class="module-nav-link next">
+    <span class="module-nav-label">Next Module</span>
+    <span class="module-nav-title">Module 3: Mobile Defense →</span>
+  </a>
+</div>
 
 </div>

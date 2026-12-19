@@ -7,6 +7,14 @@ description: "Logging is an ouroboros: what happened before will happen again."
 
 <div class="content-header">Module 5: Tooling</div>
 
+<div class="breadcrumbs">
+  <a href="/">Home</a>
+  <span class="separator">/</span>
+  <a href="/soc-fundamentals/">SOC Fundamentals</a>
+  <span class="separator">/</span>
+  <span class="current">Module 5</span>
+</div>
+
 <div class="card" markdown="1">
 
 ![Module 5: Tooling](/soc-fundamentals/images/banner_module5.webp){: style="display: block; width: 100%; max-width: 900px; margin: 0 auto 1.75rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);" }
@@ -307,5 +315,16 @@ Security tools do not stop intrusions on their own; skilled Analysts and discipl
 You can purchase the most expensive, AI-branded SIEM on the market, but if your detection rules are unmaintained and your log sources lack context, it is merely an expensive digital filing cabinet. You can deploy the most advanced SOAR platform, but if your underlying playbooks are poorly designed, it will simply execute erroneous decisions and create operational outages at machine speed. Tooling is an operational force multiplier in that it amplifies the strength of a sound security process, but it also magnifies the chaos of a broken one.
 
 As an aspiring or Junior Analyst entering the SOC, you do not need to memorize every vendor's query syntax, schema quirk, or API parameter on day one. Your primary mission is to understand the overarching data pipeline: recognize where telemetry originates, understand what normal baseline behavior looks like across your operating systems and networks, spot when a tool's output looks anomalous or incomplete, and know how to communicate clearly with the Senior Engineers who manage the infrastructure. Mastering those core fundamentals is what transforms you from someone who merely monitors a dashboard into a true Security Practitioner.
+
+<div class="module-nav">
+  <a href="/soc-fundamentals/Module4.html" class="module-nav-link prev">
+    <span class="module-nav-label">Previous Module</span>
+    <span class="module-nav-title">← Module 4: Network Defense</span>
+  </a>
+  <a href="/soc-fundamentals/" class="module-nav-link next">
+    <span class="module-nav-label">Course Complete</span>
+    <span class="module-nav-title">Return to Course Syllabus →</span>
+  </a>
+</div>
 
 </div>

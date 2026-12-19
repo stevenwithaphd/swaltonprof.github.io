@@ -7,6 +7,14 @@ description: And now the mobile devices have breached the network!
 
 <div class="content-header">Module 3: Mobile Defense</div>
 
+<div class="breadcrumbs">
+  <a href="/">Home</a>
+  <span class="separator">/</span>
+  <a href="/soc-fundamentals/">SOC Fundamentals</a>
+  <span class="separator">/</span>
+  <span class="current">Module 3</span>
+</div>
+
 <div class="card" markdown="1">
 
 ![Module 3: Mobile Defense](/soc-fundamentals/images/banner_module3.webp){: style="display: block; width: 100%; max-width: 900px; margin: 0 auto 1.75rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);" }
@@ -43,5 +51,16 @@ When an organization cannot dictate the security posture of the physical hardwar
 # The Reality of Mobile Device Security
 
 The reality of mobile device security is that it remains an operational wild west. Unlike traditional corporate workstations, mobile devices actively fracture the perimeter, and because most organizations lack the financial or political capital to enforce strict hardware ownership, security teams are forced to defend assets they cannot fully control. This inherent lack of visibility makes relying solely on endpoint containerization or service-level access controls a precarious strategy. When you cannot trust the physical device in the user's hand, you must fall back to controlling the pathways it uses to communicate. This operational gap necessitates a highly disciplined network architecture. In Module 4, we will pivot to Network Defense, exploring how network firewalls, traffic taps, web proxies, DNS filtering, and Public Key Infrastructure (PKI) establish the critical choke points required to detect and neutralize the threats that inevitably slip past an unmanaged endpoint.
+
+<div class="module-nav">
+  <a href="/soc-fundamentals/Module2.html" class="module-nav-link prev">
+    <span class="module-nav-label">Previous Module</span>
+    <span class="module-nav-title">← Module 2: Endpoint Defense</span>
+  </a>
+  <a href="/soc-fundamentals/Module4.html" class="module-nav-link next">
+    <span class="module-nav-label">Next Module</span>
+    <span class="module-nav-title">Module 4: Network Defense →</span>
+  </a>
+</div>
 
 </div>

@@ -7,6 +7,14 @@ description: The network is the battlefield. Love is also a battlefield they say
 
 <div class="content-header">Module 4: Network Defense</div>
 
+<div class="breadcrumbs">
+  <a href="/">Home</a>
+  <span class="separator">/</span>
+  <a href="/soc-fundamentals/">SOC Fundamentals</a>
+  <span class="separator">/</span>
+  <span class="current">Module 4</span>
+</div>
+
 <div class="card" markdown="1">
 
 ![Module 4: Network Defense](/soc-fundamentals/images/banner_module4.webp){: style="display: block; width: 100%; max-width: 900px; margin: 0 auto 1.75rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);" }
@@ -82,5 +90,16 @@ The traditional enterprise focus is heavily tilted toward confidentiality and in
 
 * **The Latency vs. Security Trade-off:** In online esports or high-frequency trading, every single millisecond counts. Implementing heavy deep packet inspection (DPI) and SSL decryption inherently introduces processing latency. Organizations in these spaces face a constant struggle: how do you balance extreme high-availability and low-latency requirements with the need to deeply inspect traffic for malware? Often, security controls must be selectively applied or pushed to the absolute edge of the network to minimize impact on the core application. If you want to look at how Network Engineers and gaming Operators balance high-throughput, low-latency requirements against Layer 3/4 DDoS attacks and cheats, check out Cloudflare's paper on [Cybersecurity Best Practices for Online Gaming](https://www.cloudflare.com/lp/cyber-security-best-practices-online-gaming/).
 * **DDoS (Distributed Denial of Service) Mitigation:** While data breaches grab headlines, DDoS attacks are a constant, brute-force threat aimed squarely at availability. Modern Attackers utilize massive botnets to simply overwhelm the wire, saturating the physical bandwidth before the traffic even reaches the firewall. Defenders counter this by utilizing Anycast routing to distribute the traffic globally, scrubbing centers (like Cloudflare or Akamai) to filter out the malicious packets upstream, and BGP blackholing to completely drop traffic destined for a targeted IP, sacrificing a single host to keep the rest of the enterprise online.
+
+<div class="module-nav">
+  <a href="/soc-fundamentals/Module3.html" class="module-nav-link prev">
+    <span class="module-nav-label">Previous Module</span>
+    <span class="module-nav-title">← Module 3: Mobile Defense</span>
+  </a>
+  <a href="/soc-fundamentals/Module5.html" class="module-nav-link next">
+    <span class="module-nav-label">Next Module</span>
+    <span class="module-nav-title">Module 5: Tooling →</span>
+  </a>
+</div>
 
 </div>

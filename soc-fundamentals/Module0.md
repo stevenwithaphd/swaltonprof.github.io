@@ -7,6 +7,14 @@ description: Optional primer breaking down the scope, mindset, and reality behin
 
 <div class="content-header">Module 0: Primer and Philosophy Behind This Course</div>
 
+<div class="breadcrumbs">
+  <a href="/">Home</a>
+  <span class="separator">/</span>
+  <a href="/soc-fundamentals/">SOC Fundamentals</a>
+  <span class="separator">/</span>
+  <span class="current">Module 0</span>
+</div>
+
 <div class="card" markdown="1">
 
 ![Module 0: Primer and Philosophy](/soc-fundamentals/images/banner_module0.webp){: style="display: block; width: 100%; max-width: 900px; margin: 0 auto 1.75rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);" }
@@ -158,5 +166,16 @@ The landscape banners and visual sigils across this site were generated using AI
 I encourage you to intentionally leverage GenAI tools to assist your own learning. Print these modules to PDF and upload them into Google Gemini Notebook (formerly NotebookLM) to generate audio overviews for your commute. Prompt an AI model to quiz you on key differences between MITRE ATT&CK and D3FEND, or even vibe code something based off this content.
 
 True cybersecurity mastery is rooted in an innate, unrelenting human curiosity to take systems apart, understand how they work, and build the defenses necessary to protect them. Use every tool at your disposal, embrace the grind, and enjoy the journey.
+
+<div class="module-nav">
+  <a href="/soc-fundamentals/" class="module-nav-link prev">
+    <span class="module-nav-label">Course Overview</span>
+    <span class="module-nav-title">← Course Syllabus</span>
+  </a>
+  <a href="/soc-fundamentals/Module1.html" class="module-nav-link next">
+    <span class="module-nav-label">Next Module</span>
+    <span class="module-nav-title">Module 1: Introduction to the SOC →</span>
+  </a>
+</div>
 
 </div>
