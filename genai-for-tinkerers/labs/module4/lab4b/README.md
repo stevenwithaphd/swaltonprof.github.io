@@ -121,17 +121,18 @@ Ollama provides a clean, Docker-like syntax for managing model weights on your l
 
 ### Step 1: Pulling a Model
 Select a model tailored to your hardware profile, choosing from current 2026 open-weight releases alongside lightweight classics:
-* **For 4GB-6GB VRAM or CPU Laptops (Ultra-Light Baseline)**: Pull a compact sub-4GB model such as Google DeepMind's `gemma4:e2b` (~3.1GB-3.5GB), Alibaba Cloud's `qwen3:4b`, or [the lightweight Gemma 2 model card in the Ollama library](https://ollama.com/library/gemma2):
+* **For 4GB-6GB VRAM or CPU Laptops (Ultra-Light Baseline)**: Pull a true sub-4GB Ollama tag such as Alibaba Cloud's `qwen3:4b`, `llama3.2:3b`, `qwen2.5-coder:1.5b`, or [the lightweight Gemma 2 model card in the Ollama library](https://ollama.com/library/gemma2):
   ```bash
-  ollama pull gemma4:e2b
-  # Alternatives: ollama pull qwen3:4b / ollama pull gemma2:2b
+  ollama pull qwen3:4b
+  # Alternatives: ollama pull llama3.2:3b / ollama pull qwen2.5-coder:1.5b / ollama pull gemma2:2b
   ```
-* **For 8GB-12GB VRAM or 16GB Unified Memory (Recommended Lab Baseline)**: Pull `gemma4:e4b` (~5.5GB-6.33GB including Per-Layer Embeddings and multimodal encoders; keep context at 4K-8K on 8GB discrete desktop cards to leave KV-cache headroom) or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
+  *(Shop-Floor Packaging Quirk: While 4-bit `Q4_K_M` GGUF and LiteRT builds of `Gemma 4 E2B` in LM Studio and Mobile Edge Gallery sit around ~3.1GB-3.5GB, Ollama's default `gemma4:e2b` registry tag packages its ~5.1B multimodal/PLE weights at higher precision, weighing **`7.2 GB`** on disk as shown in the `ollama list` screenshot below, even larger than `gemma4:e4b`'s `5.5 GB` 4-bit Ollama download! Always check actual tag sizes before pulling on 4GB-6GB cards.)*
+* **For 8GB-12GB VRAM or 16GB Unified Memory (Recommended Lab Baseline)**: Pull `gemma4:e4b` (`5.5 GB` in Ollama, including Per-Layer Embeddings and multimodal encoders; keep context at 4K-8K on 8GB discrete desktop cards to leave KV-cache headroom) or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
   ```bash
   ollama pull gemma4:e4b
   # Or coding specialist (~4.7GB): ollama pull qwen2.5-coder:7b
   ```
-* **For 16GB VRAM**: Pull a mid-sized dense powerplant such as `gemma4:12b` (~8GB-9GB):
+* **For 16GB VRAM**: Pull a mid-sized dense powerplant such as `gemma4:12b` (`7.6 GB` in Ollama):
   ```bash
   ollama pull gemma4:12b
   ```
@@ -184,7 +185,7 @@ ollama ps
 
 Analyze the returned columns:
 * **PROCESSOR (`100% GPU`)**: Indicates the execution target (e.g., `100% GPU`, `85%/15% CPU/GPU`, or `100% CPU`). Remember that modern Ollama operates as a **multi-engine runtime**: routing supported architectures on Apple Silicon natively to Apple's **MLX** backend while using `llama.cpp` across Windows, Linux, CUDA, ROCm, Vulkan, and fallback architectures. If background desktop tasks (4K display compositing, animated wallpapers like Wallpaper Engine, or sprawling browser windows) crowd your discrete GPU VRAM, Ollama automatically spills excess transformer layers onto system RAM (`CPU/GPU` split). On unified memory architectures like AMD Strix Halo or the Nvidia DGX Spark (128GB unified RAM over a 256-bit bus at roughly 256 to 273 GB/s), `ollama ps` reports unified memory allocation where large models (`gemma4:26b` at `17 GB`) run at `100% GPU` without PCIe spillover penalties.
-* **SIZE / CONTEXT / UNTIL**: Displays how much memory is allocated (`17 GB`), the active context window (`131072` tokens), and the remaining idle countdown (`4 minutes from now`) before the model unloads from RAM/VRAM. Notice why `CONTEXT` scales automatically across machines: Ollama uses **VRAM-tiered default context lengths** (`4,096` tokens below 24 GiB VRAM, `32,768` for 24-48 GiB, and `262,144` at 48 GiB+, clamped to the model's native limit). You can override the server default with the `OLLAMA_CONTEXT_LENGTH` environment variable or a Modelfile's `PARAMETER num_ctx` (note that the legacy `OLLAMA_NUM_CTX` environment variable is ignored by Ollama).
+* **SIZE / CONTEXT / RUNNER / UNTIL**: Displays how much memory is allocated (`17 GB`), the active context window (`131072` tokens), the execution engine (`llamacpp` here on Windows/Linux versus `mlx` for supported models on Apple Silicon), and the remaining idle countdown (`4 minutes from now`) before the model unloads from RAM/VRAM. Notice why `CONTEXT` varies across machines: Ollama uses **VRAM-tiered default context lengths** (`4,096` tokens below 24 GiB VRAM, `32,768` for 24-48 GiB, and `262,144` at 48 GiB+, clamped to the model's native limit) unless you cap it via the desktop app's context slider, the `OLLAMA_CONTEXT_LENGTH` environment variable (as with the `131072` cap configured above), or a Modelfile's `PARAMETER num_ctx` (note that the legacy `OLLAMA_NUM_CTX` environment variable is ignored by Ollama).
 
 ---
 
@@ -492,7 +493,7 @@ if __name__ == "__main__":
    > **Troubleshooting Lesson: What Happens When You Request an Unpulled Tag (`404`) or Cap `max_tokens` Too Low on a Thinking Model**
    >
    > Look closely at the two consecutive runs in the terminal screenshot above:
-   > 1. **`Error code: 404 - model 'gemma4:e4b' not found`**: Unlike LM Studio (which can ignore the `"model"` string and route requests to whatever single GGUF file is currently loaded in the GUI), Ollama acts as a multi-model registry router. If you run `local_api_test.py` with `--model gemma4:e4b` while `ollama pull gemma4:e4b` is still downloading (or if you only downloaded it in LM Studio), Ollama immediately returns an HTTP 404. Always verify the exact tag string in `ollama list`!
+   > 1. **`Error code: 404 - model 'gemma4:e4b' not found`**: Unlike legacy pre-0.4 LM Studio builds (which could ignore the `"model"` string and route requests to whatever single GGUF file was loaded in the GUI; modern LM Studio 0.4+ JIT mode also routes by exact model ID), Ollama has always operated as a strict multi-model registry router. If you run `local_api_test.py` with `--model gemma4:e4b` while `ollama pull gemma4:e4b` is still downloading (or if you only downloaded it in LM Studio), Ollama immediately returns an HTTP 404. Always verify the exact tag string in `ollama list`!
    > 2. **Why `--- Response Content ---` Was Blank on a 250-Token Run**: On the second run (`TARGET MODEL : gemma4:26b`), the script connected cleanly and generated `250 Completion Tokens` in `6.99 seconds` (`35.77 tokens/second`), yet `Response Content` printed empty! Just like we saw in Lab 4A, `gemma4` models default to emitting internal chain-of-thought tokens (`message.reasoning`) before writing the final `message.content`. When an older script caps `max_tokens=250`, the model burns all 250 tokens thinking and hits the token ceiling before emitting a single visible character!
 
    Once `max_tokens` is raised to `1024` in `local_api_test.py`, re-running the benchmark gives `gemma4:26b` enough room to finish its internal thinking pass and output the complete mechanical comparison (`924 Completion Tokens` in `20.71 seconds` at **`44.61 tokens/second`**):

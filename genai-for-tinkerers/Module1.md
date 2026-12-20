@@ -465,7 +465,7 @@ For context, average adult silent reading speed is roughly 5 to 6 tokens per sec
    * Install [LM Studio](https://lmstudio.ai/) or [Ollama](https://ollama.com/).
    * Download a lightweight quantized model matched to your runtime's naming format:
      * In **LM Studio**: search for `google/gemma-4-e2b`, `google/gemma-4-e4b`, or `qwen2.5-coder-1.5b-instruct`.
-     * In **Ollama** (uses colon-separated tags): run `ollama pull gemma4:e2b`, `ollama pull gemma4:e4b`, `ollama pull qwen2.5-coder:1.5b`, or `ollama pull llama3.2:3b`.
+     * In **Ollama** (uses colon-separated tags): run `ollama pull qwen3:4b`, `ollama pull qwen2.5-coder:1.5b`, `ollama pull llama3.2:3b`, or `ollama pull gemma4:e4b` (`5.5 GB` on disk; note that Ollama's default `gemma4:e2b` tag ships in higher precision at `7.2 GB`, so stick to `qwen2.5-coder:1.5b` or `llama3.2:3b` on 4GB-6GB GPUs).
    * Start the local server endpoint.
    * Send a test prompt containing 5 lines of Apache access logs and instruct the model: *"Extract the client IP, HTTP method, and status code into a JSON array."*
    * Record memory usage and tokens-per-second throughput.

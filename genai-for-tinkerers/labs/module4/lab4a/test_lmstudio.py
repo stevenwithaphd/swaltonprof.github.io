@@ -20,24 +20,65 @@ except ImportError:
     sys.exit(1)
 
 
-def is_embedding_model(model_id: str, model_type: str | None = None) -> bool:
-    """Return True if a model appears to be an embedding model rather than an LLM."""
-    if model_type and "embed" in model_type.lower():
-        return True
-    return "embed" in model_id.lower()
+def is_non_chat_model(model_id: str, model_type: str | None = None) -> bool:
+    """Return True if a model appears to be an embedding, decision, or reranker model rather than a chat LLM."""
+    if model_type:
+        lowered_type = model_type.lower()
+        if any(token in lowered_type for token in ("embed", "decision", "rerank")):
+            return True
+    lowered_id = model_id.lower()
+    return any(token in lowered_id for token in ("embed", "rerank"))
 
 
-def fetch_loaded_llm_from_v0(base_url: str, timeout: float = 3.0) -> str | None:
-    """
-    Query LM Studio's native /api/v0/models endpoint to find an actively loaded LLM.
-    Avoids accidentally picking an embedding model or JIT-loading a huge un-loaded
-    model from /v1/models under LM Studio 0.4+.
-    """
+def _build_native_api_url(base_url: str, api_path: str) -> str:
+    """Derive an LM Studio native /api/... URL from an OpenAI-compatible /v1 base URL."""
     parsed = urllib.parse.urlsplit(base_url.rstrip("/"))
     path = parsed.path.rstrip("/")
     if path.endswith("/v1"):
         path = path[:-3]
-    v0_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, f"{path}/api/v0/models", "", ""))
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, f"{path}{api_path}", "", ""))
+
+
+def fetch_loaded_llm_from_v1(base_url: str, timeout: float = 3.0) -> str | None:
+    """
+    Query LM Studio 0.4+'s native /api/v1/models endpoint to find an actively loaded LLM.
+    Inspects each model's loaded_instances array to avoid selecting embedding models or
+    JIT-loading a huge un-loaded model from /v1/models.
+    """
+    v1_url = _build_native_api_url(base_url, "/api/v1/models")
+    try:
+        req = urllib.request.Request(v1_url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+    models = payload.get("models") if isinstance(payload, dict) else None
+    if not isinstance(models, list):
+        return None
+
+    for item in models:
+        if not isinstance(item, dict):
+            continue
+        model_key = item.get("key") if isinstance(item.get("key"), str) else ""
+        model_type = str(item.get("type", ""))
+        loaded_instances = item.get("loaded_instances")
+        if not isinstance(loaded_instances, list) or not loaded_instances:
+            continue
+        for inst in loaded_instances:
+            inst_id = inst.get("id") if isinstance(inst, dict) else None
+            candidate = inst_id.strip() if isinstance(inst_id, str) and inst_id.strip() else model_key.strip()
+            if candidate and not is_non_chat_model(candidate, model_type) and not is_non_chat_model(model_key, model_type):
+                return candidate
+    return None
+
+
+def fetch_loaded_llm_from_v0(base_url: str, timeout: float = 3.0) -> str | None:
+    """
+    Fallback query against LM Studio's legacy /api/v0/models endpoint (0.3.x compatibility)
+    to find an actively loaded LLM when /api/v1/models is unavailable.
+    """
+    v0_url = _build_native_api_url(base_url, "/api/v0/models")
 
     try:
         req = urllib.request.Request(v0_url, headers={"Accept": "application/json"})
@@ -57,24 +98,29 @@ def fetch_loaded_llm_from_v0(base_url: str, timeout: float = 3.0) -> str | None:
         state = str(item.get("state", "")).lower()
         model_type = str(item.get("type", ""))
         if isinstance(model_id, str) and model_id.strip() and state == "loaded":
-            if not is_embedding_model(model_id, model_type):
+            if not is_non_chat_model(model_id, model_type):
                 return model_id.strip()
     return None
 
 
 def discover_target_model(base_url: str, client: OpenAI, explicit_model: str | None = None) -> str | None:
-    """Select an explicit model, an actively loaded LLM, or a safe /v1/models fallback."""
+    """Select an explicit model, an actively loaded LLM (/api/v1 then /api/v0), or a safe /v1/models fallback."""
     if explicit_model and explicit_model.strip():
         return explicit_model.strip()
 
-    loaded_id = fetch_loaded_llm_from_v0(base_url)
-    if loaded_id:
-        print(f"[+] Detected actively loaded LLM via /api/v0/models: {loaded_id}")
-        return loaded_id
+    loaded_v1 = fetch_loaded_llm_from_v1(base_url)
+    if loaded_v1:
+        print(f"[+] Detected actively loaded LLM via /api/v1/models: {loaded_v1}")
+        return loaded_v1
+
+    loaded_v0 = fetch_loaded_llm_from_v0(base_url)
+    if loaded_v0:
+        print(f"[+] Detected actively loaded LLM via /api/v0/models: {loaded_v0}")
+        return loaded_v0
 
     models = client.models.list()
     raw_ids = [m.id for m in (models.data or []) if isinstance(getattr(m, "id", None), str) and m.id.strip()]
-    llm_ids = [mid for mid in raw_ids if not is_embedding_model(mid)]
+    llm_ids = [mid for mid in raw_ids if not is_non_chat_model(mid)]
 
     if not llm_ids:
         return None
