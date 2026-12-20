@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Module 0: Primer, Practical Use Cases & Dispelling Common Myths"
-date: 2026-09-10
+date: 2026-12-20
 description: '"Before you turn the ignition key on an LLM, understand how the vehicle actually runs and leave the marketing hype behind."'
 ---
 
@@ -266,7 +266,7 @@ Because Generative AI evolved rapidly from research labs into consumer web produ
 * **The Engineering Reality**:
   * **Frozen Parameter Weights (ROM)**: Once a model finishes its pre-training and post-training alignment, its neural weights (the billions of numerical floating-point parameters) are permanently frozen. Think of model weights as firmware burned onto a Read-Only Memory (ROM) chip. The inference engine performs mathematical forward passes across these static weights. It cannot alter its own weights at inference time.
   * **The Context Buffer (RAM)**: What you perceive as "learning" during a conversation is simply temporary context sitting in an active volatile memory buffer (Random Access Memory). The model uses the tokens in your current session to guide its next-token probability distribution.
-  * **Where "Memory" Actually Comes From**: If you use a tool that seems to remember who you are or what you discussed last week, that is **the harness doing the work, not the model**. The outer application wrapper (like ChatGPT's memory feature, an agent harness, or our custom harnesses in Module 5) saves your preferences in an external database (like SQLite or JSON), runs a search, and quietly re-injects those past notes back into your prompt's context window behind the scenes. The model itself remains completely stateless.
+  * **Where "Memory" Actually Comes From**: If you use a tool that seems to remember who you are or what you discussed last week, that is **the harness doing the work, not the model**. The outer application wrapper (like ChatGPT's memory feature, an agent harness, or the persistent memory layer we add to our custom harness in Module 6) saves your preferences in an external database (like SQLite or JSON), runs a search, and quietly re-injects those past notes back into your prompt's context window behind the scenes. The model itself remains completely stateless.
   * **Session Reset**: The moment your session ends, the context window is purged, or you start a new conversation thread, the model completely forgets the interaction. It reverts to its baseline frozen weights. Typing a correction into a chat prompt does not train the model, update its weights, or propagate that knowledge to other users or future sessions.
 
 ## Myth 2: "AI Doesn't Judge"
@@ -322,7 +322,7 @@ One of the first structural decisions an IT Practitioner must make is deciding w
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                    FRONTIER CLOUD VS. LOCAL METAL                       │
 │                                                                         │
-│  Frontier Cloud (GPT-4o, Claude 3.5, Gemini 3.1 Pro, 3.8 Flash & Lite)  │
+│  Frontier Cloud (GPT-5, Claude 4.x, Gemini 3.1 Pro, 3.8 Flash & Lite)   │
 │  ├─ Scale: Hundreds of billions to trillions of parameters / TPUs       │
 │  ├─ Cost: Token OpEx (Pay per million tokens processed)                 │
 │  ├─ Context: 1M-2M token context windows                                │
@@ -337,7 +337,7 @@ One of the first structural decisions an IT Practitioner must make is deciding w
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Q1: Can a local model replace Claude 3.5 Sonnet, Gemini 3.1 Pro, or GPT-4o?
+## Q1: Can a local model replace Claude 4.x, Gemini 3.1 Pro, or GPT-5?
 
 * **No, and you shouldn't expect it to.**
 * The open-weight ecosystem is diverse, spanning multiple weight classes:
@@ -346,7 +346,7 @@ One of the first structural decisions an IT Practitioner must make is deciding w
   * **The Mid-Weight Sweet Spot (26B to 32B, e.g., Gemma 4 `26b` and `31b`, Qwen 2.5 32B)**: Like a well-equipped SUV or full-size truck. These models deliver substantial reasoning and code synthesis capability while still fitting onto prosumer hardware (such as a single 24GB RTX 3090/4090 or a 64GB unified memory workstation).
   * **The Heavyweights (70B+ to MoE architectures, e.g., Llama 3.3 70B, Qwen 2.5 72B, DeepSeek-V3/R1 MoE)**: Like commercial transport rigs or semi-trucks. They deliver deep analytical reasoning, but require heavy-duty hardware configurations (multi-GPU rigs or high-bandwidth unified workstations with 128GB+ RAM).
 * **The Frontier Cloud Engine**:
-  * In contrast, frontier cloud flagships (such as Gemini 3.1 Pro, Claude 3.5 Sonnet, and GPT-4o) and hyper-optimized cloud utilities (such as Gemini 3.8 Flash and Gemini 3.8 Flash-Lite) are massive systems powered by clustered datacenter accelerators.
+  * In contrast, frontier cloud flagships (such as Gemini 3.1 Pro, Claude 4.x, and GPT-5) and hyper-optimized cloud utilities (such as Gemini 3.8 Flash and Gemini 3.8 Flash-Lite) are massive systems powered by clustered datacenter accelerators.
   * Hyperscalers also leverage custom application-specific silicon. Google, for example, runs massive clusters of custom [Tensor Processing Units (TPUs)](https://docs.cloud.google.com/tpu/docs/intro-to-tpu) engineered specifically for neural matrix multiplication. This dedicated hardware allows models like **Gemini 3.8 Flash** to achieve high generation throughput and hold massive multi-modal context windows that local workstations cannot match.
   * When you need deep multi-step causal reasoning, large architectural synthesis, understanding thousands of lines of interdependent code, or navigating subtle regulatory nuances, smaller local models hit clear capacity limits. Use the right tool for the job.
 
@@ -371,7 +371,7 @@ Distillation does not eliminate the physical advantages of frontier cloud cluste
 * Running local models eliminates token fees, but shifts costs to hardware CapEx, power, and maintenance:
   * **Electrical & Thermal Realities**: Pushing high local inference compute pulls 450W to 850W+ at the wall under continuous load. That electricity turns straight into heat, acting like a space heater that drives up your room cooling bills.
   * **Hardware Depreciation**: The AI silicon landscape evolves rapidly; expensive hardware purchased today faces steep depreciation as newer unified architectures emerge.
-  * **Engineering Labor**: Managing quantization formats ([GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md), EXL2, AWQ), drivers, and model daemons requires real engineering maintenance.
+  * **Engineering Labor**: Managing quantization formats ([GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md), EXL3, AWQ), drivers, and model daemons requires real engineering maintenance.
 * **The Tinkerer's Mandate**: Local models are an outstanding reason to upgrade a lab rig, but **never buy without intention**. Buying expensive silicon without a defined workload is poor engineering.
 
 ## Q3: Why would an enterprise run local models if cloud models are smarter?

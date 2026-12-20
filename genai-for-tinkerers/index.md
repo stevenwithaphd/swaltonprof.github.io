@@ -44,7 +44,7 @@ Moving from unconstrained open-web interaction to more targeted interactions and
 
 <div class="card" markdown="1">
 
-<span class="badge badge-purple">Agentic Chassis</span>
+<span class="badge badge-purple">Steering & Pit Crew</span>
 <span class="badge badge-blue">MCP & Planning Loops</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
@@ -72,7 +72,7 @@ Taking full control of your inference stack. Profile VRAM math, navigate GGUF qu
 <span class="badge badge-green">Ollama & Tool Runners</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
-### Module 5: Custom Autonomous Agent Harnesses & Tool Runners (Coming Soon)
+### [Module 5: Custom Autonomous Agent Harnesses & Tool Runners](/genai-for-tinkerers/Module5.html)
 
 Building harnesses with Ollama and PowerShell/Python tool runners. Maximize the capabilities of an on-device model via targeted skills and constraints that you can have near full control over.
 

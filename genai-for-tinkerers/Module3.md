@@ -632,6 +632,12 @@ Submit the following items to verify successful completion:
 
 ---
 
+## Looking Ahead to Module 4
+
+You now have a working steering rack, a disciplined Planning Mode workflow, modular `SKILL.md` playbooks, and read-only subagent verification loops, all backed so far by frontier cloud engines. Next, we trade cloud rental seat time for ownership of the silicon itself. In [Module 4: Local Open-Weight Inference & Hardware Architecture](/genai-for-tinkerers/Module4.html), we perform **the Engine Swap**: sizing VRAM and memory bandwidth, mastering GGUF quantization, and spinning up private OpenAI-compatible REST endpoints with LM Studio and Ollama.
+
+---
+
 ## Module Discussion Questions
 
 1. **Context Management & Attention Dilution**: How does Antigravity IDE's subagent architecture protect the primary agent's context window from degradation during long-running refactoring or build operations?

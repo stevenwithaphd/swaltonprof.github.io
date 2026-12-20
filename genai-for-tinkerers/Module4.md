@@ -55,7 +55,7 @@ Now, in Module 4, we perform **The Engine Swap**:
 
 * **Moving from Cloud Rent to Local Ownership**: When you query a cloud provider API, you are essentially renting seat time in an exotic supercar club. You pay every mile at the pump, company telemetry tracks your route, and the parent company can swap out the fuel map, change the rev limiter, or repossess the car without notice. Running open-weight models on local metal means you own the vehicle outright. You can tear down the top end in your home garage, inspect the valve seats, run unmetered laps offline, and build custom tools that never send a single byte over the wire.
 * **The Sizing Philosophy: No Single "Best" Model**: In automotive design, nobody asks what the single best vehicle is without first asking what the mission is. A high-revving track car will snap its axles on an off-road rock crawl. A stripped-down demolition derby rig built to survive punishing impacts would be a terrible daily highway commuter. Local models follow identical physics: a 2B parameter edge model running on a phone, a balanced 7B or 12B daily-driver, and a 26B Mixture of Experts workstation engine each serve distinct operational niches.
-* **The Dyno Bench**: Before bolting an engine into a custom chassis in Module 5, an experienced Mechanic bolts the motor to an engine dyno. You check clearance, calibrate fuel delivery, and inspect thermal limits under controlled loads. This module serves as that dyno bench: we will profile hardware constraints, measure memory bandwidth bottlenecks, master quantization formats, and configure private local REST servers.
+* **The Dyno Bench**: Before wiring an engine into a custom tool drivetrain and emergency brake in [Module 5](/genai-for-tinkerers/Module5.html), an experienced Mechanic bolts the motor to an engine dyno. You check clearance, calibrate fuel delivery, and inspect thermal limits under controlled loads. This module serves as that dyno bench: we will profile hardware constraints, measure memory bandwidth bottlenecks, master quantization formats, and configure private local REST servers.
 
 > [!NOTE]
 > **A Note on Hardware Prerequisites**
@@ -112,7 +112,7 @@ By the end of this module, Practitioners will be able to:
 
 ## 1. Local Metal vs. Cloud Subscriptions
 
-For the past three modules, we leaned on cloud-hosted models. In Module 2, Google Gemini Notebook parsed our documents, and Gemini Gems executed custom instructions. In Module 3, our agentic IDE communicated with frontier models to plan, search, and refactor our codebase. 
+After our quick exploratory test drive of local models in [Module 1 Lab 1B](/genai-for-tinkerers/Module1.html), we leaned on cloud-hosted models across Modules 2 and 3. In Module 2, Google Gemini Notebook parsed our documents, and Gemini Gems executed custom instructions. In Module 3, our agentic IDE communicated with frontier models to plan, search, and refactor our codebase.
 
 Cloud models provide massive reasoning capacity and hundred-thousand-token context windows. However, in enterprise environments and privacy-conscious shops, relying strictly on cloud APIs introduces severe friction:
 
@@ -407,7 +407,7 @@ Total VRAM Required = Quantized Model Weights + KV Cache + CUDA/Desktop Overhead
 
 If your GPU has 8GB of VRAM and you load a 7.5GB model, your system will stall the moment you ask a question. The operating system, display driver, and the model's working memory need room to breathe. Beyond baseline OS window composition, everyday desktop activity quietly eats into your VRAM pool before you load a single tensor: driving multiple high-resolution or high-refresh monitors, running popular animated motion backgrounds like **Wallpaper Engine** (which alone can lock up 300MB to 800MB+ of VRAM and continuous shader cycles), keeping hardware-accelerated browser tabs open, and running Electron chat clients like Discord or Slack. It all adds up quickly, often leaving an "8GB" card on an active daily-driver rig with less than 5.8GB of genuinely free memory.
 
-### KV Cache Memory Math: The Expanding Flight Log
+### KV Cache Memory Math: The Expanding Working Scratchpad
 
 As you interact with an LLM, the model saves the mathematical representations of all preceding tokens in the conversation into a working buffer called the **Key-Value (KV) Cache**. Modern inference engines mitigate attention memory bottlenecks by implementing Tri Dao and colleagues' [FlashAttention research](https://arxiv.org/abs/2205.14135), which tiles matrix calculations to keep attention state within high-speed on-chip SRAM.
 
@@ -589,7 +589,7 @@ In Module 4, we completed our engine swap:
 * We mastered **GGUF quantization** trade-offs and mapped the memory growth of the **KV cache**.
 * We surveyed the runtime landscape across **LM Studio**, **Ollama**, **llama.cpp**, and **vLLM**, and verified the universal **OpenAI-compatible REST specification**.
 
-In **Module 5: Custom Autonomous Agent Harnesses & Tool Runners**, we bolt this newly tuned engine into a custom chassis. We will write dedicated Python and PowerShell harnesses that wrap local models with deterministic tool-execution loops, strict permission boundaries, and offline system administration skills.
+In **[Module 5: Custom Autonomous Agent Harnesses & Tool Runners](/genai-for-tinkerers/Module5.html)**, we wire this newly tuned engine into a custom tool drivetrain and emergency brake. We will tune the engine with an Ollama Modelfile and build a compact Python and PowerShell harness with deterministic tool-execution loops, 2-tier Human-in-the-Loop safety gates, and offline system administration skills.
 
 ---
 
@@ -608,10 +608,10 @@ In **Module 5: Custom Autonomous Agent Harnesses & Tool Runners**, we bolt this 
     <span class="module-nav-label">Previous Module</span>
     <span class="module-nav-title">← Module 3: Agentic IDEs & AI Pair Programming</span>
   </a>
-  <div class="module-nav-link next" style="opacity: 0.6; pointer-events: none;" title="Module 5 coming soon">
+  <a href="/genai-for-tinkerers/Module5.html" class="module-nav-link next">
     <span class="module-nav-label">Next Module</span>
-    <span class="module-nav-title">Mod 5 coming soon</span>
-  </div>
+    <span class="module-nav-title">Module 5: Custom Autonomous Agent Harnesses & Tool Runners →</span>
+  </a>
 </div>
 
 </div>

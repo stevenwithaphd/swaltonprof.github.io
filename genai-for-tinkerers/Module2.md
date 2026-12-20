@@ -531,6 +531,12 @@ Once you have verified the baseline pattern, clone that Five-Primitive YAML arch
 
 ---
 
+# Looking Ahead to Module 3
+
+With clean, filtered fuel inside Google Gemini Notebook and custom cruise-control rules authored in structured YAML Gems, you have tamed single-turn and document-grounded web workflows. Next, we step out of the browser chat box and into the editor cockpit. In [Module 3: Agentic IDEs & AI Pair Programming](/genai-for-tinkerers/Module3.html), we install the **steering rack, planning loops, subagents, and custom `SKILL.md` playbooks** so an agent can inspect repositories, execute multi-file changes safely, and verify its own work under your supervision.
+
+---
+
 # Module Discussion Questions
 
 1. Why is structured YAML more token-efficient and repeatable than rambling conversational English when authoring complex system prompts?

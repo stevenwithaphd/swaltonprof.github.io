@@ -535,7 +535,7 @@ Submit the following items to your Instructor or learning management system:
 
 You have successfully established full **workload sovereignty** over your AI runtime. You now possess both an interactive dyno bench (LM Studio) for visual testing and a headless background service (Ollama) ready for automated workflows.
 
-In **Module 5: Custom Autonomous Agent Harnesses & Tool Runners**, we take this private local endpoint and wrap it with an autonomous decision loop. You will write code that equips your local model with custom PowerShell and Python tools, enabling it to triage file systems, query internal databases, and execute secure multi-step tasks completely offline.
+In **[Module 5: Custom Autonomous Agent Harnesses & Tool Runners](/genai-for-tinkerers/Module5.html)**, we take this private local endpoint and wrap it with a compact autonomous decision loop. You will tune your model with an Ollama Modelfile and wire it to custom Python and PowerShell diagnostic skills with a 2-tier Human-in-the-Loop emergency brake, running multi-step endpoint triage completely offline.
 
 <div class="module-nav">
   <a href="/genai-for-tinkerers/labs/module4/lab4a/" class="module-nav-link prev">
