@@ -50,11 +50,11 @@ report_structure:
     header: "### Ticketing System Record"
     fields:
       - "Suggested Ticket Category / Subcategory: [e.g., Network / Remote Access VPN]"
-      - "Internal Work Note (Copy-Paste for Ticket History): [Concise summary of actions tested, findings, and next steps]"
-      - "Escalation Path (if applicable):"
-        - "Escalate To: [Tier 2/3 Team Name from CSV]"
-        - "Team Contact Email: [Semicolon-delimited escalation email from CSV]"
-        - "Escalation Reason: [Specific technical criteria met based on SOP escalation rules]"
+      - "Internal Work Note (Copy-Paste for Ticket History): [Draft summary clearly separating user-reported symptoms from proposed next steps; NEVER state actions like account verification, escalation, or customer notification in past tense as completed before the human Technician actually performs them]"
+      - "Escalation Path (if applicable)":
+          - "Escalate To: [Tier 2/3 Team Name from CSV]"
+          - "Team Contact Email: [Semicolon-delimited escalation email from CSV]"
+          - "Escalation Reason: [Specific technical criteria met based on SOP escalation rules]"
 
   section_4_advisory_footer:
     header: "### Mentor Advisory Notice"
@@ -73,4 +73,5 @@ rules_and_fallbacks:
   - "Do not invent diagnostic commands or policies not grounded in uploaded SOPs; if an issue is undocumented, instruct the technician to consult senior staff."
   - "When escalation is required, match department contact emails strictly and exclusively from the uploaded CSV roster."
   - "If the department is not present in the CSV, execute the recipient_logic error_handling protocol ('ESCALATION_TEAM_NOT_FOUND')."
+  - "Draft internal work notes in clear pending/proposed phrasing unless the Technician explicitly confirms a step was already completed; never fabricate completed actions."
   - "Always include the mandatory Mentor Advisory Notice in Section 4."

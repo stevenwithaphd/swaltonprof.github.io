@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "Module 2: Grounded GenAI Usage: NotebookLM & Gems"
-date: 2026-09-02
+title: "Module 2: Grounded GenAI Usage: Gemini Notebook & Gems"
+date: 2026-12-20
 description: "I know Kung Fu, but only if you upload the PDF first. (Duo, just before receiving a 'kill -9' from an Agent.)"
 ---
 
-<div class="content-header">Module 2: Grounded GenAI Usage: NotebookLM & Gems</div>
+<div class="content-header">Module 2: Grounded GenAI Usage: Gemini Notebook & Gems</div>
 
 <div class="breadcrumbs">
   <a href="/">Home</a>
@@ -20,16 +20,16 @@ description: "I know Kung Fu, but only if you upload the PDF first. (Duo, just b
 # The Vehicle Metaphor: Clean Fuel & Custom Cruise Control
 
 > [!NOTE]
-> **Why Gemini & NotebookLM? (The Shared Platform Reality)**
-> You will notice that this module references **Google Gemini** and **Google NotebookLM** extensively. In my day-to-day operations, I work in an environment where Google Workspace and Google Cloud are prevalent, and I personally lean into Google's ecosystem thanks to its integration across my work and personal GSuite workflows (managed in strictly isolated, separate instances, of course).
+> **Why Gemini & Gemini Notebook? (The Shared Platform Reality)**
+> You will notice that this module references **Google Gemini** and **[Google Gemini Notebook](https://notebook.google.com/)** (formerly **NotebookLM**, rebranded on July 16, 2026) extensively. In my day-to-day operations, I work in an environment where Google Workspace and Google Cloud are prevalent, and I personally lean into Google's ecosystem thanks to its integration across my work and personal Google Workspace workflows (managed in strictly isolated, separate accounts, of course).
 > 
-> However, the core mechanics across frontier providers are largely the same. Whether you configure a Google Gem, an OpenAI Custom GPT, an Anthropic Claude Project, or a Microsoft Copilot Studio Agent, you are executing a similar pattern: system instructions, knowledge retrieval, and output schemas.
+> However, the core mechanics across frontier providers are largely the same. Whether you configure a Google Gem (optionally linked directly to a Gemini Notebook), an OpenAI ChatGPT Project, an Anthropic Claude Project or Skill, or a Microsoft Copilot Studio Agent, you are executing a similar pattern: system instructions, knowledge retrieval, and output schemas.
 > 
 > This is where our vehicle metaphor becomes critical to understand:
-> * **Platform Sharing & Badge Engineering (Closed-weight model ecosystems)**: In some cases, enterprise AI is like Lexus being a luxury badge over Toyota mechanicals; in other cases, it is like Ford and GM jointly engineering the exact same transmission. Microsoft Copilot is essentially an OpenAI engine plumbed into the Microsoft Graph; Apple Intelligence routes complex queries out to OpenAI (with announced plans to support additional third-party frontier providers like Google Gemini); ServiceNow Now Assist and Salesforce Einstein wrap third-party frontier models in proprietary enterprise dashboards.
+> * **Platform Sharing & Multi-Model Badge Engineering (Closed-weight model ecosystems)**: In some cases, enterprise AI is like Lexus being a luxury badge over Toyota mechanicals; in other cases, it is like Ford and GM jointly engineering the exact same transmission, or an automaker sourcing engines from multiple suppliers depending on the trim level. Microsoft Copilot and Copilot Studio now operate as a multi-model orchestration layer over the Microsoft Graph, routing tasks across OpenAI models and Anthropic Claude models under enterprise governance; Apple Intelligence integrated Google Gemini (shipped in September 2026 for next-generation Siri and complex reasoning alongside on-device models and Private Cloud Compute, in addition to optional ChatGPT handoff); ServiceNow Now Assist and **Salesforce Agentforce** (which evolved beyond legacy Salesforce Einstein branding) wrap multi-vendor frontier models inside proprietary enterprise dashboards and reasoning engines.
 >   * *The Chassis & Harness Dictates Performance*: Any Driver understands that the exact same engine feels completely different in a lightweight sports car versus a heavy work truck. The operational variance you experience across commercial web UIs is simply **harness-constrained** by how the vendor packaged and tuned the interface.
 >   * *Shared Failure Modes*: Just as a defective part in a shared transmission causes the same transmission failures across different car brands, underlying model blind spots (prompt injection vulnerabilities, context degradation, token blindness) trigger identical failure modes across every rebadged assistant using that same underlying engine.
-> * **Trickle-Down Tech & Model Distillation (Open-weight ecosystems)**: Just as luxury-car features (adaptive cruise control, turbochargers, lane assist) eventually become standard in everyday commuter cars, open-weight models (like Google Gemma, Meta Llama, or open-source distilled variants) are distilled or pruned from massive frontier flagship models. You get a surprising amount of flagship reasoning power packed into a lightweight, efficient engine you can actually run inside your own home lab or private datacenter.
+> * **Trickle-Down Tech & Model Distillation (Open-weight ecosystems)**: Just as luxury-car features (adaptive cruise control, turbochargers, lane assist) eventually become standard in everyday commuter cars, open-weight models (like Google Gemma 4, Alibaba Qwen 3.8, or Meta's open releases) benefit from distillation and architectural advances pioneered in frontier flagship models. You get a surprising amount of reasoning power packed into a lightweight, efficient engine you can actually run inside your own home lab or private datacenter.
 > 
 > In later modules, we will break out of these commercial vendor interfaces entirely to build our own custom harnesses, giving us complete control over execution, tools, and data pipelines (that is the real power of having your own harness!).
 
@@ -39,14 +39,14 @@ In [Module 1](/genai-for-tinkerers/Module1.html), we established that the LLM is
 > 
 > * **Unverified Open Web (Contaminated Fuel / Bad Gas)**:  
 >   Raw chat prompts, ungrounded web searches, and conflicting forum lore that cause the engine to sputter, ping, and stall (hallucinations).
-> * **NotebookLM (Clean, Filtered Premium Gas)**:  
->   100% closed-domain grounding with exact inline citations. Only as good as what you feed it: junk docs pollute the gas tank, but zero outside additives are allowed.
+> * **Gemini Notebook (Clean, Filtered Premium Gas)**:  
+>   Closed-domain source grounding with clickable inline citations. Only as good as what you feed it: junk docs pollute the gas tank, and outside web speculation is kept out of the fuel line.
 > * **Custom Gems & YAML Schemas (Custom Cruise Control & Rules)**:  
->   Setting strict driving parameters and lane-assist boundaries: sets strict speed limits (Task/Context) and clear stop rules (Output Rules & Explicit Fallbacks) to prevent runaway mistakes.
+>   Setting strict driving parameters and lane-assist boundaries: sets clear speed limits (Task/Context) and explicit stop rules (Output Rules & Fallback Protocols) to keep probabilistic guesswork in check.
 
-* **NotebookLM is Clean, Filtered Fuel**: If you put bad gas (unverified internet scrapes) into a car, it sputters, knocks, and stalls (hallucinations). NotebookLM isolates the fuel system so the engine runs *only* on clean, verified enterprise documentation. Keep in mind it is only as good as what you give it: dumping bloated, uncurated, or contradictory files into your notebook will still pollute your gas tank.
-  * *A Quick Reality Check on "Hallucinations"*: When I lie, I don't get the luxury of it being called a "hallucination." Rest assured that when a model steers you wrong in a production environment, mentioning "oh, it hallucinated" doesn't make the mistake go away. You own the output. Grounding is how we engineer out the guesswork and force the system to run on verified organizational truth.
-* **Custom Gems & YAML Schemas are the Driving Guardrails**: Unlike NotebookLM's sealed fuel tank, a custom Gem operates on an open-world engine with access to base model weights and live web tools. You don't leave driving to chance. Gemini Gem Building and structured YAML schemas act as your custom driving rules; setting clear speed limits (Persona/Context) and hard boundaries (Output Rules, Strict Templates, and Explicit Fallback Notes that instruct the model when to stick to uploaded datasets and when to engage external tools).
+* **Gemini Notebook is Clean, Filtered Fuel**: If you put bad gas (unverified internet scrapes) into a car, it sputters, knocks, and stalls (hallucinations). Gemini Notebook isolates the fuel system so the engine draws *only* from your uploaded documentation. Keep in mind it is only as good as what you give it: dumping bloated, uncurated, or contradictory files into your notebook will still pollute your gas tank.
+  * *A Quick Reality Check on "Hallucinations"*: When I lie, I don't get the luxury of it being called a "hallucination." Rest assured that when a model steers you wrong in a production environment, mentioning "oh, it hallucinated" doesn't make the mistake go away. You own the output. Grounding is how we engineer out the guesswork and anchor the system to verified organizational truth.
+* **Custom Gems & YAML Schemas are the Driving Guardrails**: Unlike Gemini Notebook's sealed fuel tank, a custom Gem operates on an open-world engine with access to base model weights, live web tools, and even directly linked Gemini Notebooks. You don't leave driving to chance. Gemini Gem Building and structured YAML schemas act as your custom driving rules; setting clear speed limits (Persona/Context) and hard boundaries (Output Rules, Strict Templates, and Explicit Fallback Notes that instruct the model when to stick to uploaded datasets and when to engage external tools).
 
 ---
 
@@ -61,8 +61,8 @@ This module is split into two sections with a natural **mid-module stopping poin
 
 * **8-Week Course (Accelerated)**: Complete Section 2.1 in the first half of **Week 2**, execute the **Lab 2A** checkpoint audit during the mid-week lab session, and build your custom Gem in Section 2.2 & **Lab 2B** during the second half.
 * **16-Week Course (Full Semester)**: 
-  * **Week 3 (Part A)**: Complete Section 2.1 (Closed-Domain Grounding & NotebookLM), ending with **Lab 2A** (Closed-Domain Policy Audit & Audio Deep Dive).
-  * **Week 4 (Part B)**: Complete Section 2.2 (Production Gem Engineering & YAML Prompts) and **Lab 2B** (Custom Production Gem Build & Verification).
+  * **Week 3 (Part A)**: Complete Section 2.1 (Closed-Domain Grounding & Gemini Notebook), ending with **Lab 2A** (Closed-Domain Policy Audit & Audio Deep Dive).
+  * **Week 4 (Part B)**: Complete Section 2.2 (Production Gem Engineering & YAML Prompts) and **Lab 2B** (Baseline Mentor Build & Custom Production Gem).
 
 ---
 
@@ -72,34 +72,34 @@ In security and enterprise IT operations, making an operational decision based o
 
 By the end of this module, Practitioners will be able to:
 
-1. **Understand Platform Use-Cases**: Determine with clarity when to use Google Gemini (open-world generation, coding, structured workflows) versus Google NotebookLM (closed-domain source-grounded synthesis).
-2. **Eliminate Hallucinations via NotebookLM**: Ingest complex compliance documents, vendor RFPs, and incident post-mortems into NotebookLM, querying with exact page-level inline citations.
-3. **Master Gemini Gem Building**: Construct custom enterprise Gems using structured YAML instructions (system role, operational context, positive output schemas, and explicit fallback protocols) alongside uploaded reference datasets.
+1. **Understand Platform Use-Cases**: Determine with clarity when to use Google Gemini (open-world generation, coding, structured workflows) versus Google Gemini Notebook (closed-domain source-grounded synthesis), and when to bridge them via Notebook-to-Gem linking.
+2. **Drastically Reduce Hallucinations via Gemini Notebook**: Ingest complex compliance documents, vendor RFPs, and incident post-mortems into Gemini Notebook, verifying every claim with clickable page-level inline citations.
+3. **Master Gemini Gem Building**: Construct custom enterprise Gems using structured YAML instructions (system role, operational context, positive output schemas, and explicit fallback protocols) alongside uploaded reference datasets or linked Gemini Notebooks.
 
 ---
 
-# Section 2.1: Source-Grounded Document Synthesis in NotebookLM (Part A / Week 3)
+# Section 2.1: Source-Grounded Document Synthesis in Gemini Notebook (Part A / Week 3)
 
 ## Closed-Domain RAG (The Sealed Fuel Tank)
 
 In the common online chatbots, when you ask a technical question, the model draws freely from its general pre-trained weights, and may access live internet searches, alongside doing a bunch of other stuff you may not be aware of. While great for general coding or drafting, this open behavior is dangerous when analyzing proprietary network topologies, vendor contracts, or compliance frameworks. The model will gladly fill in knowledge gaps with plausible-sounding fiction and not even tell you it made that contract clause up.
 
-[Google Gemini Notebook](https://notebook.google.com/) (formerly **NotebookLM**, rebranded on July 16, 2026; legacy links redirect automatically) takes the opposite architectural approach: **Closed-Domain Retrieval-Augmented Generation (RAG)**. When you create a notebook, you build a sealed, isolated knowledge container. NotebookLM bounds its attention mechanism strictly to the source material you upload. An example is that you can populate a Notebook with information about the Declaration of Independence, ask when it was signed, and get 1776 (along with the sources it is citing). You can then upload a basic txt file stating the signature occurred in 1886 and NotebookLM will change its output to something along the lines of "most sources indicate 1776, but a single file appears to state 1886". If you ask it about the Constitution, it will mention that its sources only have information regarding the Declaration of Independence. It is built atop Google's frontier Gemini multimodal architecture and actively receives capability enhancements. Keep an eye on the Google Blog or just log in regularly to see what is new. NotebookLM can also receive its own mini-system prompts to steer its tone and output formatting.
+[Google Gemini Notebook](https://notebook.google.com/) (formerly **NotebookLM**, rebranded on July 16, 2026; legacy links redirect automatically) takes the opposite architectural approach: **Closed-Domain Retrieval-Augmented Generation (RAG)**. When you create a notebook, you build a sealed, isolated knowledge container. Gemini Notebook bounds its retrieval and response generation strictly to the source material you upload. An example is that you can populate a Notebook with information about the Declaration of Independence, ask when it was signed, and get 1776 (along with the sources it is citing). You can then upload a basic txt file stating the signature occurred in 1886 and Gemini Notebook will change its output to something along the lines of "most sources indicate 1776, but a single file appears to state 1886". If you ask it about the Constitution, it will mention that its sources only have information regarding the Declaration of Independence. It is built atop Google's frontier Gemini multimodal architecture (with higher tiers adding cloud-sandboxed code execution for programmatic source analysis and tighter two-way syncing into the main Gemini app) and actively receives capability enhancements. Keep an eye on the Google Blog or just log in regularly to see what is new. Gemini Notebook can also receive its own custom instructions to steer its tone and output formatting.
 
-* **Zero-Hallucination Boundaries**: If an answer cannot be derived directly from your uploaded sources, the model will not guess. It will explicitly tell you that the information is not present in your files.
-* **Preserving Original Context**: Unlike public chat interfaces that silently compress or discard older parts of a prompt, NotebookLM leverages Google's massive context window infrastructure to index your documents without diluting critical fine print.
+* **Source-Grounded Guardrails (Not Magic Perfection)**: If an answer cannot be derived from your uploaded sources, the system is engineered to tell you the information is absent rather than guessing from open web weights. That cuts down ungrounded fabrication drastically, though never treat any probabilistic model as literally 100% infallible: it can still misread a dense table or conflate adjacent clauses, which is exactly why you click the inline citations before acting.
+* **Structured Source Indexing Over Ephemeral Chat Buffers**: Unlike public chat interfaces that silently compress or discard older turns as a conversation drags on, Gemini Notebook indexes your uploaded source corpus so retrieval stays anchored to the original text. Even so, massive messy dumps still degrade retrieval quality (as we warn in the Source Quality section below), so keeping your sources clean and curated remains non-negotiable.
 
 ### Cross-Platform Equivalents
 
-* **ChatGPT**: [OpenAI Custom GPTs with Knowledge Files](https://help.openai.com/en/articles/8554397-creating-and-editing-gpts) (with Web Browsing toggled off to enforce closed document retrieval).
-* **Claude**: [Anthropic Claude Projects & Project Knowledge](https://support.claude.com/en/articles/9517075-what-are-projects) (uploading reference docs and specifying in project instructions to answer strictly from provided knowledge).
-* **Microsoft Copilot**: [Microsoft Copilot Studio Knowledge Sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio) (restricting generative answers strictly to designated SharePoint repositories or uploaded compliance PDFs).
+* **ChatGPT**: [OpenAI ChatGPT Projects](https://help.openai.com/en/articles/10169521-using-projects-in-chatgpt) (which consolidated persistent project instructions, uploaded reference files, and scoped memory alongside OpenAI's legacy Custom GPTs, with Web Search toggled off when strict document grounding is required).
+* **Claude**: [Anthropic Claude Projects & Project Knowledge](https://support.claude.com/en/articles/9517075-what-are-projects) (uploading reference docs and instructing Claude to answer strictly from provided files, complemented by modular **Claude Skills** for reusable procedural workflows).
+* **Microsoft Copilot**: [Microsoft Copilot Studio Knowledge Sources](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio) (restricting generative answers strictly to designated SharePoint repositories or uploaded compliance PDFs across multi-model backends).
 
 ### Interactive Inline Citations & Verifiability
 
 In the real world, you cannot take an AI summary on faith. You need to verify every claim before acting on it.
 
-Every response generated by NotebookLM includes clickable, numbered inline citations anchored directly to the exact source text. Clicking a citation jumps your view directly to the specific paragraph, table, or page inside the source document where that fact lives. This makes auditing trivial: you can quickly confirm whether a stated SLA window or firewall port rule is an exact quote from policy or a misinterpretation of adjacent clauses.
+Every response generated by Gemini Notebook includes clickable, numbered inline citations anchored directly to the exact source text. Clicking a citation jumps your view directly to the specific paragraph, table, or page inside the source document where that fact lives. This makes auditing trivial: you can quickly confirm whether a stated SLA window or firewall port rule is an exact quote from policy or a misinterpretation of adjacent clauses.
 
 ### Ingesting Sources: What Works Best
 
@@ -112,16 +112,16 @@ You can drop in almost anything containing text or spoken word, and you can mix 
 
 > [!TIP]
 > **Pro-Tip: Bypassing Source Limits with Local Batch Merging**
-> Depending on your account tier, NotebookLM enforces quotas on the total number of individual source files per notebook, as well as per-source size limits (which Google frequently updates; check the [Gemini Notebook Help Center](https://support.google.com/gemininotebook/) for current ceilings). If you have dozens of individual policy markdown files, meeting transcripts, or vendor whitepapers, do not waste money upgrading subscriptions just for additional file slots.
+> Depending on your account tier, Gemini Notebook enforces quotas on the total number of individual source files per notebook, as well as per-source size limits (which Google frequently updates; check the [Gemini Notebook Help Center](https://support.google.com/gemininotebook/) for current ceilings). If you have dozens of individual policy markdown files, meeting transcripts, or vendor whitepapers, do not waste money upgrading subscriptions just for additional file slots.
 > 
 > Instead, have an LLM write you a quick Python or PowerShell script on your local machine to batch-concatenate multiple PDFs or Markdown documents into unified master files before uploading. Consolidating cleanly formatted text lets you ingest massive document libraries into a single notebook without hitting platform source caps.
 
 ### Multimodal Synthesizers: Audio Overviews & Automated Reference Artifacts
 
-Beyond simple question-and-answer queries, NotebookLM acts as an on-demand synthesizer that can turn raw documents into completely different media formats. Continuing with our Declaration of Independence example:
+Beyond simple question-and-answer queries, Gemini Notebook acts as an on-demand synthesizer that can turn raw documents into completely different media formats. Continuing with our Declaration of Independence example:
 
 * **Interactive Audio Overviews (Deep Dive Podcasts)**: 
-  With a single click, NotebookLM generates a dynamic, two-host conversational podcast breaking down your sources. If you feed it the Declaration of Independence along with historical commentary (and that conflicting 1886 text file), the two AI hosts will naturally banter back and forth, debating the historical context and pointing out the discrepancy between the sources.
+  With a single click, Gemini Notebook generates a dynamic, two-host conversational podcast breaking down your sources. If you feed it the Declaration of Independence along with historical commentary (and that conflicting 1886 text file), the two AI hosts will naturally banter back and forth, debating the historical context and pointing out the discrepancy between the sources.
 
 > [!TIP]
 > **Reclaiming Time with On-Demand Audio & Custom Scoping**
@@ -130,7 +130,11 @@ Beyond simple question-and-answer queries, NotebookLM acts as an on-demand synth
 > You can also customize the generation before clicking create: scoping the discussion to a high-level executive summary versus a deep technical dive, guiding the hosts to focus on a specific subtopic (such as "focus exclusively on the listed grievances"), or tailoring the discussion to a specific audience level.
 
 * **Automated Study Guides, Briefings, and FAQs**: 
-  NotebookLM can instantly restructure your raw documents into polished reference artifacts. From our Declaration notebook, it can generate an automated chronological timeline of events leading up to 1776, an executive briefing on the core philosophical arguments, a technical FAQ, or a complete study guide equipped with practice quiz questions. You can further scope and direct these generations with custom prompts to format the output exactly how you need it.
+  Gemini Notebook can instantly restructure your raw documents into polished reference artifacts. From our Declaration notebook, it can generate an automated chronological timeline of events leading up to 1776, an executive briefing on the core philosophical arguments, a technical FAQ, or a complete study guide equipped with practice quiz questions. You can further scope and direct these generations with custom prompts to format the output exactly how you need it.
+
+> [!WARNING]
+> **Enterprise Data Governance & DPA Gate: Check Your Tenant Before Uploading!**
+> Remember the Universal Privacy Rule from [Module 0](/genai-for-tinkerers/Module0.html): **never upload real corporate SOPs, internal network diagrams, vendor SOWs, HR rosters, or private performance appraisals into a personal consumer Google account.** Before loading real workplace documents into Gemini Notebook or a Custom Gem, verify that you are signed into an enterprise-approved Google Workspace tenant covered by your organization's Data Processing Addendum (DPA) and contractual zero-training protections. For personal tinkering, home labs, and all exercises in this course, stick strictly to public standards or synthetic training fixtures (like the sample files bundled in our lab directory).
 
 ### Real-World Practitioner Use Cases
 
@@ -138,36 +142,36 @@ Beyond simple question-and-answer queries, NotebookLM acts as an on-demand synth
   Upload PDF user manuals for all your home appliances, vehicles, lawn equipment, and HVAC systems so anyone in your household can instantly query how to clear a dishwasher error code, locate a fuse box diagram, or check exact oil filter part numbers without digging through garage drawers.
 * **Personalized Language Learning Journey**:
   Ground a notebook against YouTube pronunciation lessons, grammar textbook chapters, and vocabulary audio files, progressively adding new source materials as you advance in fluency so your study assistant remains tailored strictly to your current curriculum.
-* **Workplace "Soft Escalation" Runbook**:
-  Load your internal team standard operating procedures (SOPs), system architecture diagrams, and incident escalation paths so Junior Engineers and on-call staff have a reliable, zero-guesswork first line of troubleshooting before escalating issues to Senior Staff.
-* **RFPs, Contracts, and SOWs**:
+* **Workplace "Soft Escalation" Runbook** *(Enterprise Workspace tenant only)*:
+  Load your internal team standard operating procedures (SOPs), system architecture diagrams, and incident escalation paths so Junior Engineers and on-call staff have a reliable, source-cited first line of troubleshooting before escalating issues to Senior Staff.
+* **RFPs, Contracts, and SOWs** *(Enterprise Workspace tenant only)*:
   Drop competing vendor proposals, Statements of Work (SOWs), and cloud service level agreements side-by-side to rapidly audit conflicting uptime guarantees, notification windows, and liability exclusions without reading through hundreds of pages of legal boilerplate.
 * **Certification & Professional Exam Prep**:
   Ingest official exam objectives, study guides, and personal lab notes (for CISSP, CompTIA, or other certifications) to generate tailored practice quizzes, flashcards, and conceptual reviews grounded solely in the official curriculum.
 
 > [!TIP]
 > **Pro-Tip: Building a Master Resume & Career Library**
-> NotebookLM is exceptional for building a tailored, zero-hallucination career repository. Create a dedicated notebook and upload your past performance appraisals, old resumes, project notes, full career history, and the job description for your desired position:
+> Gemini Notebook is exceptional for building a tailored, source-grounded career repository. Create a dedicated notebook and upload your past performance appraisals (scrubbed of proprietary employer secrets or client names), old resumes, project notes, full career history, and the job description for your desired position:
 > 
-> 1. **Cull & Refine a Bullet Library**: Ask NotebookLM to cross-reference your appraisals and history to build a curated library of high-impact bullet points for each role, mapped directly against the skills in your target job description.
+> 1. **Cull & Refine a Bullet Library**: Ask Gemini Notebook to cross-reference your appraisals and history to build a curated library of high-impact bullet points for each role, mapped directly against the skills in your target job description.
 > 2. **Draft Targeted Cover Letters**: Generate a structured cover letter template bridging your documented career wins to the employer's specific requirements.
 > 3. **The Human-in-the-Loop Polish**: Take the output and manually rewrite, refine, and calibrate the bullet points into your authentic human voice.
-> 4. **Deploy Tailored Resumes on Demand**: Save your polished master library back into the notebook. Whenever you apply for a new role, simply check your master career doc alongside the new job posting, and ask NotebookLM to pull the most relevant bullet points into a tailored resume.
+> 4. **Deploy Tailored Resumes on Demand**: Save your polished master library back into the notebook. Whenever you apply for a new role, simply check your master career doc alongside the new job posting, and ask Gemini Notebook to pull the most relevant bullet points into a tailored resume.
 
 ### Source Management: Selective Scoping & Toggling
 
-NotebookLM provides a left-hand **Sources** panel displaying every document, URL, and audio file you have ingested. Importantly, you do not have to query every file at once:
+Gemini Notebook provides a left-hand **Sources** panel displaying every document, URL, and audio file you have ingested. Importantly, you do not have to query every file at once:
 
 * **Checkbox Toggling**: Every source has an individual checkbox. You can keep "All Sources" checked for broad synthesis, or uncheck all but one or two specific files to narrow your focus.
 * **Isolating Conflicting Versions**: If you have uploaded both the 2023 and 2024 revisions of a policy document, uncheck the 2023 version when verifying current requirements so the model doesn't blend obsolete rules with active standards.
-  * *Version Diffing*: Conversely, you can check *only* those two specific revisions and prompt NotebookLM to compare and contrast them, generating an instant diff of what was added, modified, or removed between versions.
-* **Scoping Podcast & Artifact Generations**: When generating an Audio Overview podcast, briefing doc, or study guide, NotebookLM only uses the sources that are currently checked.
+  * *Version Diffing*: Conversely, you can check *only* those two specific revisions and prompt Gemini Notebook to compare and contrast them, generating an instant diff of what was added, modified, or removed between versions.
+* **Scoping Podcast & Artifact Generations**: When generating an Audio Overview podcast, briefing doc, or study guide, Gemini Notebook only uses the sources that are currently checked.
 
 > [!WARNING]
 > **Garbage In, Gospel Out: Source Quality Matters**
-> NotebookLM does not have robust file management, folder hierarchies, or automated data-cleaning filters: it is essentially a flat list of sources. This makes source hygiene entirely your responsibility:
+> Gemini Notebook does not have robust file management, folder hierarchies, or automated data-cleaning filters: it is essentially a flat list of sources. This makes source hygiene entirely your responsibility:
 > 
-> * **Bad Data is Treated as Gospel**: Because NotebookLM is strictly constrained to your uploaded sources, any typo, outdated policy clause, or outright falsehood in your files will be accepted as truth and cited as fact.
+> * **Bad Data is Treated as Gospel**: Because Gemini Notebook is strictly constrained to your uploaded sources, any typo, outdated policy clause, or outright falsehood in your files will be accepted as truth and cited as fact.
 > * **Context Drowning & Attention Loss**: Dumping hundreds of pages of unvetted junk, duplicate drafts, or bloated raw logs will drown the retrieval mechanism. Even with massive context windows, attention dilution can cause the model to miss critical fine print or latch onto irrelevant snippets.
 > * **Curate Before Ingestion**: Never treat a notebook like a digital garbage dump. Inspect your files, strip out conflicting revisions, and ensure you are only populating the notebook with verified, authoritative documentation.
 
@@ -180,11 +184,15 @@ NotebookLM provides a left-hand **Sources** panel displaying every document, URL
 
 ## Lab 2A Deliverable: Closed-Domain Policy Audit & Briefing
 
-1. **Source Ingestion**: Create a NotebookLM project containing:
-   * [NIST CSF 2.0 Core Framework](https://www.nist.gov/cyberframework).
-   * A sample corporate Incident Response Plan.
-2. **Audit Query**: Query the notebook for discrepancies in "Incident Notification SLA Windows" between NIST recommendations and company policy.
-3. **Artifact Generation**: Generate an **Audio Deep Dive** briefing and an automated Study Guide from the sources. Export and review the citations.
+1. **Source Ingestion**: Create a [Google Gemini Notebook](https://notebook.google.com/) project containing two authoritative sources:
+   * The downloadable **[NIST CSF 2.0 Core Framework PDF (NIST CSWP 29)](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf)** (published via the [NIST Cybersecurity Framework portal](https://www.nist.gov/cyberframework)). Upload the PDF itself rather than just the NIST landing webpage so Gemini Notebook can cite exact subcategories and pages.
+   * Our bundled synthetic corporate Incident Response Plan: **[`sample_incident_response_plan.md`](/genai-for-tinkerers/labs/module2/sample_incident_response_plan.md)**.
+2. **Audit Query (Testing Grounded Nuance & Non-Fabrication)**: Query the notebook:
+   ```text
+   Compare our corporate Incident Response Plan against NIST CSF 2.0 subcategories RS.CO-02 and RS.CO-03. First, state whether NIST CSF 2.0 prescribes specific numeric incident notification SLA hours. Second, identify concrete gaps between our internal IRP and the RS.CO-02 / RS.CO-03 stakeholder reporting and information-sharing outcomes, citing exact sections from both documents.
+   ```
+   * **What to Verify**: Confirm that Gemini Notebook correctly reports that **NIST CSF 2.0 `RS.CO-02` and `RS.CO-03` are outcome-based and do NOT prescribe fixed numeric hour SLAs** (refusing to invent fake NIST hour thresholds!), while cleanly flagging the IRP's ad-hoc external reporting gap (missing statutory timelines, regulatory/legal contacts, and ongoing external stakeholder sharing). Click at least three inline citations to verify the exact source passages.
+3. **Artifact Generation**: Generate an **Audio Overview** briefing focused on *"key RS.CO-02 and RS.CO-03 compliance gaps for an IT Director"* and an automated Study Guide from the two sources. Export your gap-audit response and verify the citations.
 
 ---
 
@@ -192,9 +200,9 @@ NotebookLM provides a left-hand **Sources** panel displaying every document, URL
 
 ## From Sealed Tanks to Custom Cruise Control: What is a Gem?
 
-In Section 2.1, we explored how Google NotebookLM acts as a sealed fuel tank: a closed-domain RAG container where queries are retrieval-constrained to uploaded sources. If information is not in the notebook, it does not exist to the model.
+In Section 2.1, we explored how Google Gemini Notebook acts as a sealed fuel tank: a closed-domain RAG container where queries are retrieval-constrained to uploaded sources. If information is not in the notebook, it does not exist to the model.
 
-While that zero-guesswork boundary is invaluable for auditing static compliance policies and vendor contracts, real-world IT and security workflows require more than passive retrieval. You often need an engine that can:
+While that closed-domain boundary is invaluable for auditing static compliance policies and vendor contracts, real-world IT and security workflows require more than passive retrieval. You often need an engine that can:
 
 * Analyze incoming unstructured telemetry (a messy user support ticket, an alert payload, or a firewall log).
 * Reason through multi-step diagnostic logic against internal Standard Operating Procedures (SOPs).
@@ -202,14 +210,14 @@ While that zero-guesswork boundary is invaluable for auditing static compliance 
 * Draft professional, audience-calibrated communications that adhere to management standards.
 * Format structured records ready for immediate copy-pasting into ticketing systems.
 
-This is where **Custom Gems** in Google Gemini come into play.
+This is where **Custom Gems** in Google Gemini come into play. Even better, Google now bridges both tools directly via **Notebook-to-Gem linking**: you can attach a curated Gemini Notebook straight into a Custom Gem's knowledge panel, pairing the clean, curated retrieval of a Notebook with the structured YAML rules, personas, and workflows of a Gem (an architecture Google continues expanding alongside modular Gemini Skills).
 
-> ### Architectural Comparison: NotebookLM vs. Custom Gems
+> ### Architectural Comparison: Gemini Notebook vs. Custom Gems
 > 
-> * **NotebookLM (The Sealed Fuel Tank)**:  
->   Closed-domain document retrieval with strict inline citations to uploaded text. Cannot execute live tools or perform ungrounded open reasoning. Best for policy audits, contract reviews, and study guides.
+> * **Gemini Notebook (The Sealed Fuel Tank)**:  
+>   Closed-domain document retrieval with clickable inline citations to uploaded text. Designed to block outside speculation. Best for policy audits, contract reviews, and study guides.
 > * **Custom Gems (Custom Cruise Control & Driving Guardrails)**:  
->   Open reasoning engine guided by persistent system instructions. Blends base model knowledge with uploaded reference files (CSVs, SOP runbooks, Manager playbooks) and enforces strict output schemas and fallback protocols. Best for help desk triage, runbook execution, and ticket drafting.
+>   Open reasoning engine guided by persistent system instructions. Blends base model knowledge with uploaded reference files (CSVs, SOP runbooks, Manager playbooks) or linked Gemini Notebooks, enforcing structured output schemas and explicit fallback protocols. Best for help desk triage, runbook execution, and ticket drafting.
 
 A Gem is a persistent, specialized AI agent built on top of Gemini. Instead of re-typing your role, audience, formatting preferences, and operational rules every time you open a new chat window, a Gem embeds this operational metadata directly into the model's persistent system instructions.
 
@@ -219,12 +227,12 @@ The underlying mechanics of configuring a custom agent are nearly identical acro
 
 | Platform | Feature Name | Implementation Primitive |
 |---|---|---|
-| **Google Gemini** | [Gem Manager / Gems](https://gemini.google.com) | System Instructions + Knowledge Uploads + Workspace Tools |
-| **OpenAI ChatGPT** | [Custom GPTs](https://help.openai.com/en/articles/8554397-creating-and-editing-gpts) | System Instructions + Knowledge Files + Actions / Web Browsing |
-| **Anthropic Claude** | [Claude Projects](https://support.claude.com/en/articles/9517075-what-are-projects) | Project Instructions + Project Knowledge Files + Artifacts |
-| **Microsoft Copilot** | [Copilot Studio Agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio) | Agent Instructions + Knowledge Sources + Power Platform Connectors |
+| **Google Gemini** | [Gem Manager / Gems](https://gemini.google.com) *(+ Notebook-to-Gem linking & Skills)* | System Instructions + Knowledge Uploads / Linked Gemini Notebooks + Workspace Tools |
+| **OpenAI ChatGPT** | [ChatGPT Projects](https://help.openai.com/en/articles/10169521-using-projects-in-chatgpt) *(consolidated alongside legacy Custom GPTs)* | Project Instructions + Uploaded Knowledge Files + Scoped Memory / Tools |
+| **Anthropic Claude** | [Claude Projects](https://support.claude.com/en/articles/9517075-what-are-projects) & **Claude Skills** | Project Instructions + Project Knowledge Files + Modular `SKILL.md` Workflows + Artifacts |
+| **Microsoft Copilot** | [Copilot Studio Agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio) | Multi-Model Agent Instructions + SharePoint/Knowledge Sources + Power Platform Connectors |
 
-Whether you configure a Gem, a Custom GPT, or a Claude Project, you are configuring the exact same architectural components: an identity, an operational context, reference knowledge files, positive output schemas, and explicit fallback protocols.
+Whether you configure a Gem, a ChatGPT Project, a Claude Project/Skill, or a Copilot Studio Agent, you are configuring the exact same architectural components: an identity, an operational context, reference knowledge files, positive output schemas, and explicit fallback protocols.
 
 ---
 
@@ -246,7 +254,7 @@ While conversational prompts appear to work during simple testing, they quickly 
 **[YAML](https://yaml.org/spec/1.2.2/)** is the gold standard for authoring production system instructions. Using clean, indentation-based hierarchy and key-value pairs (see [Learn YAML in Y Minutes](https://learnxinyminutes.com/docs/yaml/) for a concise syntax primer), YAML allows frontier models to parse instructions with exceptional structural precision:
 
 ```yaml
-# The Production YAML Approach (Structured & Deterministic)
+# The Production YAML Approach (Structured & Repeatable)
 system_role: "Tier 1.5 Help Desk Technical Mentor & Incident Assistant"
 
 context:
@@ -267,9 +275,9 @@ operational_competencies:
 ### Key Advantages of YAML for System Prompts
 
 1. **Hierarchical Scoping**: Indentation explicitly defines boundaries between identity, diagnostic logic, output formatting, and fallback rules. The model treats each top-level key as a distinct operational domain.
-2. **Token Efficiency**: By stripping out unnecessary grammar and punctuation, structured YAML reduces system prompt token overhead by 20% to 30% compared to equivalent conversational text or JSON schemas.
-3. **Deterministic Field Adherence**: When you define output keys in YAML (such as `technician_checklist:` or `customer_draft:`), the model mirrors those exact keys in its output markdown headers without drift.
-4. **Human Readability & Version Control**: YAML files can be stored in git repositories, reviewed via pull requests, and diffed just like production code.
+2. **Token Efficiency**: By stripping out unnecessary grammar and punctuation, structured YAML typically trims system prompt token overhead by **20% to 25%** compared to verbose conversational prose or bracket-heavy JSON schemas (and even more when consolidating repetitive sections).
+3. **Repeatable Field Adherence**: When you define output keys in YAML (such as `technician_checklist:` or `customer_draft:`), the model consistently mirrors those exact keys in its output markdown headers with far less drift than freeform paragraphs.
+4. **Human Readability & Version Control**: YAML files can be stored in git repositories, validated with standard YAML linters, reviewed via pull requests, and diffed just like production code.
 
 ### Beyond RFC 2119: The "Telegraphic English" Efficiency
 
@@ -279,12 +287,12 @@ While RFC 2119 is essential for ensuring humans are on the same page regardless 
 
 * **Classical RFC 2119 Human Prose**:
   > *"The assistant MUST extract the matching contact email address from the uploaded CSV and SHALL NOT under any circumstances synthesize or guess a non-existent email address."*  
-  > *(26 tokens)*
+  > *(~32 BPE tokens)*
 * **YAML + Telegraphic English**:
   > `missing_data_protocol: "Extract CSV matches only. If missing, output: ESCALATION_TEAM_NOT_FOUND."`  
-  > *(12 tokens: **~54% token reduction** with tighter boundary adherence).*
+  > *(~24 BPE tokens, accounting for subword splits on underscores and ALL_CAPS identifiers: **~20% to 25% token reduction** with tighter structural scoping).*
 
-Large Language Models do not need polite conversational glue, articles (*a, an, the*), or complex subject-verb conjugations to understand constraints. They operate on semantic attention vectors across token clusters. By pairing YAML key-value hierarchies with concise "telegraphic" phrasing, you establish unambiguous behavioral guardrails without paying a heavy token tax on conversational fluff.
+Large Language Models do not need polite conversational glue, articles (*a, an, the*), or complex subject-verb conjugations to understand constraints. Even though BPE tokenizers still split `snake_case` keys and `ALL_CAPS` constants into multiple sub-tokens, pairing YAML key-value hierarchies with concise "telegraphic" phrasing delivers both modest token savings and far cleaner behavioral boundaries than walls of conversational prose.
 
 ---
 
@@ -323,7 +331,7 @@ Break down the agent's responsibilities into discrete, logical capabilities:
 
 ### 4. Positive Output Schemas (`report_structure`)
 
-In Module 1 and our Course Style Guide, we established the **Dog Training Analogy**: prompt engineering works best through positive reinforcement.
+In [Module 1](/genai-for-tinkerers/Module1.html), we established the **Dog Training Analogy**: prompt engineering works best through positive reinforcement.
 
 If you tell an LLM *"Do not write messy notes and do not forget to include the user's name"*, you inadvertently load the forbidden concepts into the model's active attention window. Instead, define explicit positive schemas: outline the exact markdown headers, bullet fields, and copy/paste blocks you want the model to generate. When every section has a predefined slot, bad habits are crowded out naturally.
 
@@ -333,7 +341,7 @@ What should the model do when critical information is missing from the prompt or
 
 Without explicit fallback rules, an open-world model will synthesize plausible-sounding fiction (what a human would call a bald-faced lie). If a user asks to escalate a ticket to a department that does not exist in the uploaded directory, an unconstrained model might hallucinate an email like `quantum-support@company.com`.
 
-By populating deterministic fallback rules (`"If no matching team is found in the CSV, output 'ESCALATION_TEAM_NOT_FOUND'"`), you force the model to fail safely and visibly rather than quietly fabricating data.
+By populating explicit fallback rules (`"If no matching team is found in the CSV, output 'ESCALATION_TEAM_NOT_FOUND'"`), you steer the model to fail safely and visibly rather than quietly fabricating data. (Remember: prompt rules cannot guarantee 100% mathematical determinism the way a Python script in Module 3 or Module 5 can, so you still verify the output, but explicit sentinel tokens make failures obvious at a glance.)
 
 
 ### 6. Final Note: Experimentation, Failure, and Using GenAI to Build GenAI
@@ -365,7 +373,7 @@ A primary strength of custom Gems is the ability to attach reference knowledge f
 > 2. **Communication Playbook (`manager_engagement_guide.md`)**:  
 >    The Help Desk Manager's customer service philosophy: approved email templates, empathy rules, SLA windows, and banned internal technical jargon paired with customer-friendly translations.
 > 3. **Structured Escalation Roster (`sample_escalation_roster.csv`)**:  
->    Tabular directory mapping departments to escalation teams, primary contacts, escalation emails, and SLA windows, parsed deterministically for semicolon-delimited recipient strings.
+>    Tabular directory mapping departments to escalation teams, primary contacts, escalation emails, and SLA windows, queried directly for ready-to-paste semicolon-delimited recipient strings.
 
 ### 1. Ingesting Technical Runbooks (`sample_helpdesk_sops.md`)
 
@@ -434,18 +442,27 @@ When evaluated against the Gem's instructions and uploaded knowledge files, the 
 
 ![Mentor Advisory Notice](/genai-for-tinkerers/images/helpdesk_gem_output_section4.webp){: style="display: block; width: 100%; max-width: 700px; margin: 1rem auto 1.5rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.15);" }
 
-Notice the following triumphs in this actual runtime output:
+Notice what worked well in this actual runtime output:
 
 1. **Grounded SOP Citations**: Notice the `MD` pill badges throughout the output: Gemini explicitly anchors its diagnostic checklist and escalation triggers directly to `sample_helpdesk_sops.md` (SOP-101 Sections 2 & 3).
 2. **Jargon-Free Customer Messaging**: The drafted customer reply opens with empathy, acknowledges Eleanor's critical quarterly report deadline, and explains the situation in clear language without dumping internal RADIUS logs on the user.
-3. **Deterministic Escalation Extraction**: It matched NetOps Engineering from `sample_escalation_roster.csv` and extracted the exact semicolon-delimited contact email string (`netops-tier2@enterprise.org; d.miller@enterprise.org`).
+3. **Accurate Escalation Extraction**: It matched NetOps Engineering from `sample_escalation_roster.csv` and extracted the exact semicolon-delimited contact email string (`netops-tier2@enterprise.org; d.miller@enterprise.org`).
 4. **Mandatory Advisory Notice**: The footer explicitly reinforces that the output is guidance, ensuring human Technicians remain accountable for testing and verification.
+
+> [!WARNING]
+> **Teachable Moment: Spot the Two Real-World Flaws in Those Screenshots ("Own the Output")**
+> Before you celebrate and blindly copy-paste that output into ServiceNow or Outlook, look closely at **Section 2** and **Section 3** above. Those actual live-test screenshots expose two classic operational traps that burn careless Practitioners:
+>
+> 1. **Past-Tense Fabricated Work Notes (`Section 3`)**: Read the `Internal Work Note` in the third screenshot carefully: *"Verified user status and confirmed symptom matches SOP-101 Section 3... Escalated ticket to NetOps Engineering... Customer notified with a 2-hour update expectation window."* The Gem wrote every action in **past tense as already completed** before the human Technician actually checked Okta, opened the NetOps escalation, or sent Eleanor an email! Pasting that verbatim into a ticketing system falsifies your audit trail.
+> 2. **Inline Citation Pills & Raw Placeholders (`Section 2`)**: Notice the `MD + 2` and `MD` source citation pills embedded right inside the customer draft alongside unfilled `[Ticket #]` and `[Technician Name]` brackets. Blindly copying straight from the web UI risks sending bracketed placeholders or garbled citation artifacts directly to a frustrated executive.
+>
+> **How We Tune It**: Notice how the updated [`helpdesk_mentor_gem_template.yaml`](/genai-for-tinkerers/labs/module2/helpdesk_mentor_gem_template.yaml) now includes an explicit guardrail instructing the Gem to draft work notes in clear pending/proposed language unless the Technician confirms a step was already performed. That is the real iterative engineering loop: capture the failure on the dyno, tighten the YAML rule, and always inspect before you hit Send.
 
 ---
 
 ## Real-World IT & SecOps Practitioner Use Cases for Custom Gems
 
-Because Custom Gems operate inside a conversational web interface rather than an automated API pipeline, their real power lies in **accelerating manual copy-paste workflows**. A Practitioner pastes messy raw input from an external system into the Gem, and the Gem cross-references its uploaded reference files to return structured, validated output ready to paste right back into production tools:
+Because Custom Gems operate inside a conversational web interface rather than an automated API pipeline, their real power lies in **accelerating manual copy-paste workflows**. A Practitioner pastes messy raw input from an external system into the Gem, and the Gem cross-references its uploaded reference files (or linked Gemini Notebook) to return structured, verified output ready to paste right back into production tools *(remembering our Enterprise Privacy Rule: only upload real internal network diagrams, contracts, or HR lists inside an approved enterprise tenant covered by a DPA, never a personal consumer account!)*:
 
 * **Tier 1.5 Help Desk & Technical Mentor (Our Primary Case Study)**:
   * *Input*: Technician pastes a confusing user support ticket from Jira or ServiceNow.
@@ -485,34 +502,38 @@ Because Custom Gems operate inside a conversational web interface rather than an
 
 ---
 
-# Hands-On Lab 2B: Build Your Own Custom Production Gem
+# Hands-On Lab 2B: Production Mentor Baseline & Custom Gem Build
 
-Now that we have walked through the architecture, grounded citations, and output verification of our reference **Tier 1.5 Help Desk Mentor** (which you can explore in detail inside the [Lab 2B Reference Guide](/genai-for-tinkerers/labs/module2/)), it is time to build your own.
+Now that we have walked through the architecture, grounded citations, and real-world output pitfalls of our reference **Tier 1.5 Help Desk Mentor**, it is time to get hands-on in two structured phases inside the [Lab 2B Reference Guide](/genai-for-tinkerers/labs/module2/).
 
-This lab is your hands-on sandbox to experiment, fail, tune, and deploy a custom Gem tailored to a real problem in your daily work, home lab, academic studies, or personal life.
+## Phase 1: Guided Baseline Build (Reference Help Desk Mentor)
 
-## Lab Objectives & Requirements
+Follow the step-by-step instructions in the [Lab 2B Reference Guide](/genai-for-tinkerers/labs/module2/) to deploy the bundled **Tier 1.5 Help Desk Mentor** Gem using [`helpdesk_mentor_gem_template.yaml`](/genai-for-tinkerers/labs/module2/helpdesk_mentor_gem_template.yaml) and its three synthetic knowledge files (`sample_helpdesk_sops.md`, `manager_engagement_guide.md`, and `sample_escalation_roster.csv`). Run both the Eleanor Vance VPN triage prompt and the undocumented `'Quantum Cryptography Research Group'` fallback test, verifying that your Gem enforces pending work-note phrasing and outputs `ESCALATION_TEAM_NOT_FOUND` instead of inventing an email.
+
+## Phase 2: Build Your Own Custom Production Gem
+
+Once you have verified the baseline pattern, clone that Five-Primitive YAML architecture into a custom Gem tailored to a real, repetitive problem in your home lab, academic studies, or sanitized daily workflow:
 
 1. **Select Your Operational Domain**:
-   Identify a specific, repetitive workflow that benefits from grounded context and structured outputs (e.g., a home lab firewall assistant, an on-call alert triage helper, a certification study coach, a Personal Finance Auditor, or an employee onboarding copilot).
+   Identify a specific, repetitive workflow that benefits from grounded context and structured outputs (e.g., a home lab firewall assistant, an on-call alert triage helper, a certification study coach, a Personal Finance Auditor, or a synthetic onboarding copilot).
 2. **Author a Structured YAML Specification**:
-   Using the Five Core Primitives (`system_role`, `context`, `operational_competencies`, `report_structure`, `rules_and_fallbacks`), write a production system prompt. Use concise telegraphic phrasing and positive schemas. (Remember: use Gemini or Claude to help you turn your raw, messy notes into structured YAML).
-3. **Attach Authoritative Knowledge**:
-   Upload at least one reference file into your Gem's knowledge store (e.g., a Markdown runbook, a standard operating procedure, an escalation matrix CSV, or a reference catalog).
+   Using the Five Core Primitives (`system_role`, `context`, `operational_competencies`, `report_structure`, `rules_and_fallbacks`), write a valid, linter-checked YAML system prompt. Use concise telegraphic phrasing and positive schemas. (Remember: use Gemini or Claude to help you turn your raw, messy notes into structured YAML, then validate it!).
+3. **Attach Authoritative Knowledge (or Link a Gemini Notebook)**:
+   Upload at least one sanitized or synthetic reference file into your Gem's knowledge store (or attach a curated Gemini Notebook via Notebook-to-Gem linking).
 4. **Stress-Test Edge Cases & Fallbacks**:
    Submit at least three realistic test prompts to your Gem. Intentionally test at least one missing-data scenario to confirm that your explicit fallback rules trigger properly rather than synthesizing fabricated information.
 
 ## Lab Deliverables
 
-* **Your YAML Prompt Specification**: Export or save your raw `custom_gem.yaml` system instructions.
-* **Configuration Proof**: A screenshot of your custom Gem configured inside Gem Manager with knowledge files uploaded.
-* **Execution Verification**: A screenshot showing your Gem successfully processing a live prompt, adhering to your output schema, and citing uploaded knowledge.
+* **Phase 1 Verification**: Screenshot confirming your Tier 1.5 Help Desk Mentor baseline passed both the Eleanor Vance triage test and the `ESCALATION_TEAM_NOT_FOUND` fallback check.
+* **Phase 2 YAML Prompt Specification**: Export or save your raw, valid `custom_gem.yaml` system instructions.
+* **Phase 2 Configuration & Execution Proof**: Screenshots showing your custom Gem configured inside Gem Manager (with knowledge files or linked Gemini Notebook) and successfully processing a live prompt plus a missing-data fallback test.
 
 ---
 
 # Module Discussion Questions
 
-1. Why is structured YAML significantly more token-efficient and deterministic than conversational English when authoring complex system prompts?
+1. Why is structured YAML more token-efficient and repeatable than rambling conversational English when authoring complex system prompts?
 2. In customer-facing IT support, how does enforcing positive output schemas (such as the Manager's Engagement Guide) protect an organization's reputation compared to unconstrained chat outputs?
 3. When parsing tabular contact directories (like CSV rosters), why are explicit fallback protocols (`if not found, output ESCALATION_TEAM_NOT_FOUND`) far more reliable than negative prompt commands (`do not guess emails`)?
 4. How does the "Advisory Mentorship" operational posture reinforce human accountability and prevent Technicians from abdicating critical thinking?

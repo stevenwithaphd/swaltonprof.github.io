@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Module 3: Agentic IDEs & AI Pair Programming"
-date: 2026-09-16
+date: 2026-12-20
 description: '"It has yet to be proven that intelligence has any survival value." (Arthur C. Clarke)'
 ---
 
@@ -19,7 +19,7 @@ description: '"It has yet to be proven that intelligence has any survival value.
 
 # The Vehicle Metaphor: Steering Rack, Cockpit Gauges & Pit Crew
 
-In [Module 1](/genai-for-tinkerers/Module1.html), we established that a raw Large Language Model is like an untrusted crate motor sitting on a wooden pallet: grounded in autoregressive next-token prediction (as laid out in [Vaswani et al.'s original Attention paper](https://arxiv.org/abs/1706.03762)), it produces massive probabilistic horsepower, but it has no transmission, no brakes, and zero native steering, simply fuel in and power out. In [Module 2](/genai-for-tinkerers/Module2.html), we plumbed clean, filtered fuel lines using Google NotebookLM and configured custom driving rules using Gemini Gems.
+In [Module 1](/genai-for-tinkerers/Module1.html), we established that a raw Large Language Model is like an untrusted crate motor sitting on a wooden pallet: grounded in autoregressive next-token prediction (as laid out in [Vaswani et al.'s original Attention paper](https://arxiv.org/abs/1706.03762)), it produces massive probabilistic horsepower, but it has no transmission, no brakes, and zero native steering, simply fuel in and power out. In [Module 2](/genai-for-tinkerers/Module2.html), we plumbed clean, filtered fuel lines using Google Gemini Notebook (formerly NotebookLM) and configured custom driving rules using Gemini Gems.
 
 Now, in Module 3, we install the **Steering Rack, Cockpit Gauges, and Pit Crew**:
 
@@ -58,8 +58,8 @@ Now, in Module 3, we install the **Steering Rack, Cockpit Gauges, and Pit Crew**
 * **The Steering Rack is the Autonomous Agentic Loop & Planning Mode**: In early AI assistants, you were stuck in a clumsy cycle of copying and pasting snippets back and forth between your editor and a chat window, hoping the code stayed between the lines. Today, you are crafting strong, detailed prompts that direct the agent to build out an actionable implementation plan that you review and refine before turning a single bolt. Through Planning Mode (`agy --mode plan`), the agent inspects the entire project, maps internal dependencies, flags potential breakages, and hands you an `implementation_plan.md` to steer execution deterministically.
 * **The Cockpit Gauges are Telemetry & Context Monitoring**: You cannot race a car without an oil pressure gauge, tachometer, and fuel readout. When using an agentic IDE like Antigravity as an end user, you typically do not see raw token counters ticking away line by line; instead, you see high-level usage percentages, step budgets, linter diagnostics, and tool exit codes. Under the hood (or when working in platforms like OpenAI Codex, self-hosted LLM clusters, or raw API harnesses), those meters directly correspond to token burn rates and strict context limits. Understanding what those gauges actually measure keeps you from blowing an engine or hitting an invisible wall mid-turn.
 * **Subagents are the Pit Crew**: During a race, the Driver stays behind the wheel while specialized Pit Crew members change tires, check telemetry, and refuel in parallel without crowding the cockpit. In Modules 1 and 2, we emphasized how critical context management is to prevent attention dilution (the famous [Lost in the Middle research](https://arxiv.org/abs/2307.03172)). With subagents, that context becomes chunked and ephemeral (see [Anthropic's research on building effective agents](https://www.anthropic.com/research/building-effective-agents)). When your agent encounters a complex task, it does not drown its primary context window in noisy build logs or distant documentation. Instead, it dispatches isolated subagents to perform research, run background builds, or test web consoles in parallel, returning only clean, synthesized results back to the primary cockpit before discarding the temporary clutter.
-* **Model Context Protocol (MCP) is the Universal OBD-II Port**: In modern automotive engineering, every vehicle features a standardized On-Board Diagnostics (OBD-II) port. Any diagnostic scanner can plug into that single interface to read sensor telemetry, query fault codes, or command actuators across different makes and models. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) serves that exact role for AI agents: an open [JSON-RPC 2.0 specification](https://modelcontextprotocol.io/specification) providing a universal plug-and-play interface to external tools, databases, git repositories, and host operating systems without writing proprietary, one-off glue code.
-* **Custom Skills are the Modular Service Manuals**: If MCP is the physical diagnostic port that connects your tools, a Skill (`SKILL.md`) is the factory service manual that tells you what to do with them. A Mechanic does not keep every 800-page vehicle manual spread open across the workbench simultaneously; they pull the specific troubleshooting guide for the system they are working on. In Antigravity IDE, custom skills operate as on-demand operational playbooks loaded only when a matching task arises (such as CVE vulnerability triage or code refactoring), providing deep procedural expertise without clogging up the agent's active memory.
+* **Model Context Protocol (MCP) is the Universal OBD-II Port**: In modern automotive engineering, every vehicle features a standardized On-Board Diagnostics (OBD-II) port. Any diagnostic scanner can plug into that single interface to read sensor telemetry, query fault codes, or command actuators across different makes and models. The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) serves that exact role for AI agents: a vendor-neutral open standard stewarded under the **Linux Foundation's Agentic AI Foundation (AAIF)** (building on [JSON-RPC 2.0](https://modelcontextprotocol.io/specification) through the **MCP `2026-07-28`** stateless Streamable HTTP specification) that provides a universal plug-and-play interface to external tools, databases, git repositories, and host operating systems without writing proprietary, one-off glue code.
+* **Custom Skills are the Modular Service Manuals**: If MCP is the physical diagnostic port that connects your tools, a Skill (`SKILL.md`, also standardized under the Linux Foundation's AAIF) is the factory service manual that tells you what to do with them. A Mechanic does not keep every 800-page vehicle manual spread open across the workbench simultaneously; they pull the specific troubleshooting guide for the system they are working on. In Antigravity IDE and other AAIF-compatible harnesses, custom skills operate as on-demand operational playbooks loaded only when a matching task arises (such as CVE vulnerability triage or code refactoring), providing deep procedural expertise without clogging up the agent's active memory.
 
 * TOC
 {:toc}
@@ -156,8 +156,8 @@ To understand why agentic IDEs represent an architectural leap forward, we must 
 * **Gen 3: Autonomous Agentic Loops (Antigravity IDE, Claude Code, Cursor)**:
   * *Mechanism*: The AI model is embedded inside an active execution harness equipped with deterministic tools: file search, file reading, atomic line replacement, terminal command execution, subagent orchestration, and Model Context Protocol (MCP) sidecars.
   * *Form Factors Across the Industry*:
-    * **CLI-First Terminal Agents**: [Anthropic Claude Code](https://code.claude.com/docs/en/overview), Antigravity CLI (`agy`), and open-source [Aider](https://aider.chat/) run directly in your shell or SSH sessions, executing commands, editing files, and managing git branches.
-    * **Agentic IDEs**: [Google Antigravity IDE](https://antigravity.google/docs/getting-started/), [Cursor](https://cursor.com/docs), and Windsurf (now Devin Desktop) embed multi-file agentic loops, background codebase indexing, and visual diff editors directly into the coding environment.
+    * **CLI-First Terminal Agents**: [Anthropic Claude Code](https://code.claude.com/docs/en/overview), Antigravity CLI (`agy`), OpenAI Codex CLI, and open-source [Aider](https://aider.chat/) run directly in your shell or SSH sessions, executing commands, editing files, and managing git branches.
+    * **Agentic IDEs**: [Google Antigravity IDE](https://antigravity.google/docs/getting-started/), [Cursor](https://cursor.com/docs), and **Devin Desktop** (formerly Windsurf, acquired by Cognition) embed multi-file agentic loops, background codebase indexing, and visual diff editors directly into the coding environment.
     * **Autonomous Editor Extensions**: [GitHub Copilot Agent Mode](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-in-your-ide/use-copilot-agents/use-agent-mode) and open-source extensions like Cline and Roo Code bring autonomous loops to standard IDEs.
   * *Capabilities*: Instead of waiting for you to copy and paste text, the agent autonomously reads project files, navigates directory trees, drafts architectural plans, applies modifications across multiple files, executes compiler and test suites in the terminal, analyzes error traces, and self-corrects until the system passes all verification checks.
 
@@ -169,7 +169,7 @@ To understand why agentic IDEs represent an architectural leap forward, we must 
 > **The Hazard of Human Fatigue and "Rubber-Stamping"**
 > Because Gen 3 agentic harnesses possess real terminal execution and file modification privileges, human operational discipline is the only barrier separating productivity from catastrophic data loss. As an agent works through a complex task, it repeatedly pauses to request permission for terminal commands and file edits. Under heavy workloads, human Operators inevitably suffer from approval fatigue, blindly clicking "Proceed" without reading the proposed shell commands or atomic diffs.
 > 
-> In the Antigravity CLI (`agy`), this temptation is encapsulated by the `--dangerously-skip-permissions` flag, which auto-approves every terminal execution request without prompting. (Note that third-party CLI agents use alternative flags for this behavior, such as Aider's `--yolo` or `--yes` flags, but in Antigravity the canonical binary argument is `--dangerously-skip-permissions`.) Never enable this flag on production workstations, domain-joined endpoints, or repositories containing uncommitted work. If an agent encounters an unexpected shell error or model drift while running in an unmonitored loop, it can recursively delete source trees (`rm -rf`), wipe database tables, or commit broken dependencies before the Operator can intervene. The Human-in-the-Loop safety gate must remain active at all times.
+> In the Antigravity CLI (`agy`), this temptation is encapsulated by the `--dangerously-skip-permissions` flag, which auto-approves every terminal execution request without prompting. (Note that third-party CLI agents use their own equivalent flags for this behavior, such as Claude Code's `--dangerously-skip-permissions` or Aider's `--yes-always` flag, which replaced its older `--yes` option; Aider has no `--yolo` flag.) Never enable auto-approval flags on production workstations, domain-joined endpoints, or repositories containing uncommitted work. When you do need tighter execution boundaries in Antigravity CLI (`agy` v1.6.1+), pair permission gates with **`agy --sandbox`** to confine shell commands and file writes inside OS-level container or directory boundaries. If an agent encounters an unexpected shell error or model drift while running in an unmonitored loop, it can recursively delete source trees (`rm -rf`), wipe database tables, or commit broken dependencies before the Operator can intervene. The Human-in-the-Loop safety gate must remain active at all times.
 > 
 > * **The Defensive Solution: Granular Allowlists with Wildcards**: Rather than resorting to reckless auto-approval flags to avoid fatigue, modern agentic harnesses allow you to configure local or project-level permission files (such as workspace settings or security policies). These configurations support fine-grained **wildcard matching** to auto-approve safe, idempotent inspection commands while keeping state-mutating actions strictly gated:
 >   * **Auto-Approved (Exploratory / Read-Only)**: `git status*`, `git diff*`, `git log*`, `pytest*`
@@ -269,10 +269,10 @@ The pattern of interactive requirement gathering and plan refinement is a core d
 | Platform | Feature / Command | Interaction Paradigm | Operational Purpose |
 | :--- | :--- | :--- | :--- |
 | **Google Antigravity** | `/grill-me` & `/plan` (or `Shift+Tab`) | Socratic Interview & Plan Mode | The agent systematically interviews the Operator on design decisions, schemas, and edge cases before drafting `implementation_plan.md`. |
-| [Anthropic Claude Code](https://code.claude.com/docs/en/overview) | Interactive Clarification Loops | Terminal Q&A Prompting | Pauses execution when commands or requirements are ambiguous, prompting the user for decisions before generating bash/edit tool chains. |
-| [Cursor](https://cursor.com/docs) | Composer "Ask" & Plan Iteration | Multi-turn Chat Alignment | Clarifies user intent, inspects `@codebase` references, and refines scope before staging multi-file Composer diffs. |
+| [Anthropic Claude Code](https://code.claude.com/docs/en/overview) | Native Plan Mode (`Shift+Tab` / `--permission-mode plan`) | Read-Only Planning & Interactive Q&A | Restricts the agent to read-only inspection tools while researching the codebase, clarifying ambiguities, and producing an implementation blueprint before editing. |
+| [Cursor](https://cursor.com/docs) | Plan Mode & Composer "Ask" | Structured Plan & Multi-turn Alignment | Clarifies user intent, inspects `@codebase` references, and builds an editable implementation plan before staging multi-file diffs. |
 | [Aider](https://aider.chat/docs/usage/modes.html) | `/architect` Mode | Architect / Editor Model Split | Dispatches an architectural reasoning model to discuss design choices and plan refactoring steps with the user before committing code changes. |
-| [GitHub Copilot Workspace](https://githubnext.com/projects/copilot-workspace/) *(preview sunset May 2025; graduated into Copilot coding agent)* | Specification Iteration (Spec Phase) | Task-to-Spec-to-Plan Funnel | Automatically generates a structured technical specification from a prompt/issue, allowing the user to refine requirements before generating the plan and code diff. |
+| [GitHub Copilot Coding Agent](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-in-your-ide/use-copilot-agents/use-agent-mode) | Issue-to-PR Planning *(successor to Copilot Workspace)* | Task-to-Plan-to-PR Funnel | Converts a prompt or GitHub issue into a reviewable task plan and isolated pull request workflow before merging diffs. |
 
 #### 2. Execution Mode Mechanics
 
@@ -322,9 +322,9 @@ When an autonomous agent runs multi-step loops across your project, you cannot t
 
 Antigravity IDE implements this via structured [JSON Lines](https://jsonlines.org/) transcript logging (`transcript.jsonl`). Transcripts are stored locally by conversation ID at:
 * **Linux / macOS**: `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and CLI logs at `~/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`)
-* **Windows**: `%USERPROFILE%\.gemini\antigravity\brain\<conversation-id>\.system_generated\logs\transcript.jsonl` (and `transcript_full.jsonl`)
+* **Windows**: `%USERPROFILE%\.gemini\antigravity\brain\<conversation-id>\.system_generated\logs\transcript.jsonl` (desktop IDE) and `%USERPROFILE%\.gemini\antigravity-cli\brain\<conversation-id>\.system_generated\logs\transcript.jsonl` (`agy` CLI; along with `transcript_full.jsonl`)
 
-*(Note: The sample JSON Lines block below is formatted for human readability; production disk transcripts log operational runner attributes including `step_index`, `source`, `type`, `created_at`, token accounting, and structured `tool_calls`.)*
+*(Note: The sample JSON Lines block below is formatted for human readability; production disk transcripts log operational runner attributes including `step_index`, `source`, `type`, `created_at`, token accounting, and structured `tool_calls`. Depending on whether you run the desktop IDE or newer `agy` v1.6.1+ CLI builds, tool names appear as `view_file` / `replace_file_content` or `read_file` / `edit_file`.)*
 
 ```json
 {"timestamp": "2026-09-03T14:35:10Z", "role": "user", "content": "Refactor legacy_log_triage.py to parse Windows Firewall logs and alert on unauthorized DNS resolvers."}
@@ -343,10 +343,11 @@ The pattern of isolating ephemeral agent state under a unique session identifier
 
 | Platform | Session Identifier & Storage Location | Ephemeral Artifacts Stored | Operational Purpose |
 | :--- | :--- | :--- | :--- |
-| **Google Antigravity** | `brain/<conversation-id>/` | Transcripts (`transcript.jsonl`), scratch scripts, implementation plans. | Sandboxes intermediate plans, scratch scripts, and flight telemetry away from project git trees. |
-| **Anthropic Claude Code** | `~/.claude/sessions/<session-id>/` | Raw JSONL prompt logs, bash execution history, token cost telemetry. | Powers session resumption (`claude --resume`) and keeps shell telemetry out of source trees. |
+| **Google Antigravity** | `brain/<conversation-id>/` *(IDE & `antigravity-cli`)* | Transcripts (`transcript.jsonl`), scratch scripts, implementation plans. | Sandboxes intermediate plans, scratch scripts, and flight telemetry away from project git trees. |
+| **Anthropic Claude Code** | `~/.claude/projects/<encoded-cwd>/<session-id>.jsonl` | Per-project JSONL prompt logs, bash execution history, tool traces. | Powers session resumption (`claude --resume`) and keeps shell telemetry out of source trees. |
 | **Cursor** | `workspaceStorage/<hash>/` | Composer snapshot trees, shadow workspace buffers, multi-file diffs. | Enables one-click rollback of multi-file edits before disk writes are finalized. |
-| **GitHub Copilot / OpenAI** *(Codex Lineage)* | `workspaceStorage/<hash>/chatSessions/` | Copilot Edits session state, turn logs, working buffer diffs. | Preserves agentic chat sessions and tool approvals across IDE restarts. |
+| **GitHub Copilot** | `workspaceStorage/<hash>/chatSessions/` *(IDE)* & PR task logs | Copilot Agent Mode session state, turn logs, working buffer diffs. | Preserves agentic chat sessions and tool approvals across IDE restarts and cloud PR runs. |
+| **OpenAI Codex** *(CLI & App)* | `~/.codex/sessions/` & isolated cloud/local sandboxes | JSONL session transcripts, command approval records, patch diffs. | Isolates autonomous coding runs and allows auditing or resuming multi-turn sessions cleanly. |
 | **Cline / Roo Code** *(Open-Source VS Code Agent)* | `globalStorage/.../tasks/<task-id>/` | `api_conversation_history.json`, browser screenshots, UI checkpoints. | Facilitates long-running task pauses/resumes and step-by-step task inspection and debugging. |
 | **Aider** *(Open-Source CLI Agent)* | `.aider.chat.history.md` & git cache | Chat markdown transcripts, automatic git commit/tag checkpoints. | Fuels instant `/undo` rollbacks without leaving untracked scratch files in the working tree. |
 
@@ -369,7 +370,7 @@ The pattern of isolating ephemeral agent state under a unique session identifier
 > 
 > Security boundaries in agentic engineering are never purely black and white: they depend entirely on understanding what tools your agent possesses and what filesystem or network access is actually granted.
 > 
-> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, tools like Hermes or Docker containers offer dedicated sandbox modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
+> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, Docker containers, Dev Containers, and OS-level CLI sandboxes (such as `agy --sandbox` or Windows Sandbox) offer dedicated isolation modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
 > * **Calibrate Autonomy with Familiarity**: There is certainly a place for fully autonomous solutions, but that level of trust comes only with hands-on familiarity that this course is designed to build. When starting out with new agentic harnesses or models, keep the Human-in-the-Loop permission gate active. Review proposed terminal commands and atomic diffs rather than blindly auto-approving them.
 > * **Defensive Operational Habits**: Whether you pair with an agent directly on bare metal or inside an isolated Virtual Machine (VM), build defensive muscle memory: work in dedicated git scratch branches so any bad change can be reverted instantly, keep secrets (`.env`, private keys) quarantined away from project folders, and test new agentic skills in clean, low-stakes workspaces first.
 
@@ -417,7 +418,7 @@ Antigravity IDE implements a two-tier customization hierarchy:
 |                                                                        |
 |   GLOBAL CUSTOMIZATIONS (~/.gemini/config):                            |
 |   * Applies across all workspaces and projects on your workstation.    |
-|   * Global Developer preferences, default frontier model selection,   |
+|   * Global Developer preferences, default frontier model selection,    |
 |     cross-project API keys, and system-wide security thresholds.       |
 |                                                                        |
 |   WORKSPACE CUSTOMIZATIONS (.agents/):                                 |
@@ -445,7 +446,7 @@ my-enterprise-repo/
 
 ### Authoring Custom Skills (`SKILL.md`)
 
-A **Skill** in Antigravity IDE is a modular, on-demand operational playbook.
+A **Skill** (`SKILL.md`, now stewarded as a portable open standard under the **Linux Foundation's Agentic AI Foundation (AAIF)** alongside `AGENTS.md` and MCP) is a modular, on-demand operational playbook supported across Antigravity IDE/CLI, Claude Code, and other AAIF-compatible harnesses.
 
 In [Module 2](/genai-for-tinkerers/Module2.html), we authored custom Gemini Gems with monolithic system instructions. While effective for isolated web chat, loading every possible operational runbook into an agent's active system prompt causes severe token bloat. If you work in a SecOps repository with 30 distinct incident response workflows (ransomware triage, phishing analysis, firewall updates, AWS IAM audit), loading all 30 playbooks into every conversation burns thousands of tokens per request and dilutes model attention.
 
@@ -489,7 +490,7 @@ Notice the YAML frontmatter at the top of the file:
 
 ### Authoring Workspace Behavioral Rules (`AGENTS.md` / `GEMINI.md`)
 
-While skills are loaded on-demand, **Behavioral Rules** are persistent guardrails that remain active across every turn in a workspace.
+While skills are loaded on-demand, **Behavioral Rules** are persistent guardrails that remain active across every turn in a workspace. Governed as a vendor-neutral open standard under the **Linux Foundation's Agentic AI Foundation (AAIF)**, `AGENTS.md` acts as a universal "README for coding agents" across platforms.
 
 Placing an `AGENTS.md` (or `GEMINI.md`) file in your repository root sets the operational baseline for any agent interacting with that codebase:
 
@@ -520,33 +521,34 @@ The modern agentic coding ecosystem has converged on this exact same design prin
 | Platform | Configuration File | Placement | Operational Enforcement |
 | :--- | :--- | :--- | :--- |
 | **Antigravity (IDE & CLI)** | `AGENTS.md` (or `GEMINI.md`) | Project root or `.agents/rules/` | Persistent coding standards, non-destructive shell rules, mandatory test execution. |
-| [Anthropic Claude Code](https://code.claude.com/docs/en/memory) | `CLAUDE.md` | Project root | Project architecture, linting commands, formatting conventions, git workflow rules. |
-| [Cursor](https://cursor.com/docs/rules) | `.cursorrules` (or `.cursor/rules/`) | Project root | Framework idioms, library constraints, typing policies, naming conventions. |
-| [GitHub Copilot / OpenAI](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions) *(Codex Lineage)* | `.github/copilot-instructions.md` | `.github/` in repo root | Repository coding standards, test runner preferences, architectural guidelines. |
-| **Windsurf / Devin Desktop** *(formerly Codeium; acquired by Cognition)* | `.windsurfrules` | Project root | Workspace context, language standards, testing requirements. |
-| [Aider](https://aider.chat/) *(Open-Source CLI Agent)* | `CONVENTIONS.md` | Project root | Coding style guidelines, test runner flags, commit message specifications. |
+| [Anthropic Claude Code](https://code.claude.com/docs/en/memory) | `CLAUDE.md` *(with native `AGENTS.md` support)* | Project root | Project architecture, linting commands, formatting conventions, git workflow rules. |
+| [Cursor](https://cursor.com/docs/rules) | `.cursor/rules/*.mdc` & `AGENTS.md` *(legacy `.cursorrules` deprecated)* | `.cursor/rules/` or project root | Glob-scoped framework idioms, library constraints, typing policies, naming conventions. |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions) | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` & `AGENTS.md` | `.github/` or project root | Repository coding standards, path-scoped review rules, test runner preferences. |
+| **OpenAI Codex** *(CLI & App)* | `AGENTS.md` | Project root (and nested directories) | Directory-scoped build commands, test runners, architectural rules, and safety boundaries. |
+| **Devin Desktop** *(formerly Windsurf; acquired by Cognition)* | `.devin/rules/*.md` & `AGENTS.md` *(legacy `.windsurfrules` compatibility)* | `.devin/rules/` or project root | Workspace context, language standards, tool constraints, testing requirements. |
+| [Aider](https://aider.chat/docs/usage/conventions.html) *(Open-Source CLI Agent)* | `CONVENTIONS.md` *(explicitly loaded, not auto-loaded)* | Loaded via `--read CONVENTIONS.md` or `.aider.conf.yml` (`read:`) | Coding style guidelines, test runner flags, commit message specifications. |
 
-Every major agentic platform looks for this plain Markdown rulebook in the root of the repository before turning the key. When you commit an `AGENTS.md` file to your team repository, you are establishing a standardized operational cockpit that keeps any agent, regardless of its vendor, bound to your organization's engineering discipline.
+Most modern agentic platforms now converge on plain Markdown rulebooks (increasingly unified around the AAIF `AGENTS.md` standard) before turning the key, with tools like Aider loading their conventions file explicitly via `--read` or `.aider.conf.yml`. When you commit an `AGENTS.md` file to your team repository, you are establishing a standardized operational cockpit that keeps agents across vendors bound to your organization's engineering discipline.
 
 ### Model Context Protocol (MCP): The Universal OBD-II Port
 
 In the early days of autonomous agents, every AI framework implemented its own proprietary method for function calling. If you wanted an agent to query a PostgreSQL database, check a Splunk index, or open a GitHub issue, you had to write custom Python wrapper functions tailored specifically to that framework's JSON schema.
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is an open, vendor-neutral standard introduced by Anthropic and governed by the [MCP Specification](https://modelcontextprotocol.io/specification) that standardizes how AI applications connect to external tools and data sources via [JSON-RPC 2.0](https://www.jsonrpc.org/specification).
+The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/), originally introduced by Anthropic and now governed as a vendor-neutral open standard under the **Linux Foundation's Agentic AI Foundation (AAIF)** via the [MCP Specification](https://modelcontextprotocol.io/specification), standardizes how AI applications connect to external tools and data sources over [JSON-RPC 2.0](https://www.jsonrpc.org/specification). With the **MCP `2026-07-28`** specification release, MCP matured from local, stateful desktop sessions into a distributed enterprise protocol featuring a **stateless Streamable HTTP core**, modular extensions framework, and hardened authorization controls (while keeping lightweight `stdio` transport for local developer sidecars).
 
 ```text
 +------------------------------------------------------------------------+
 |                   MODEL CONTEXT PROTOCOL (MCP) ARCHITECTURE            |
 |                                                                        |
-|   HOST APPLICATION (Antigravity IDE / Claude Desktop):                 |
+|   HOST APPLICATION (Antigravity IDE / agy / Claude Code):              |
 |   * Acts as the MCP Client. Discovers tools, prompts, and resources    |
-|     exposed by registered MCP servers.                                 |
+|     exposed by registered MCP servers (managed via `agy mcp` / `/mcp`).|
 |                                                                        |
-|   TRANSPORT LAYER (Standardized Communication):                        |
+|   TRANSPORT LAYER (MCP 2026-07-28 Standardized Transports):            |
 |   * stdio: Local subprocess communication via standard input/output.   |
 |     Enforces newline-delimited JSON-RPC messages; all diagnostic logs  |
 |     and error traces MUST route to stderr to avoid stream corruption.  |
-|   * Streamable HTTP (superseding legacy HTTP+SSE): Remote network calls.  |
+|   * Streamable HTTP (stateless core, hardened auth): Remote servers.   |
 |                                                                        |
 |   MCP CORE PRIMITIVES:                                                 |
 |   * Tools: Model-controlled execution endpoints (tools/list, call).    |
@@ -564,7 +566,8 @@ The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is an open,
 > [!NOTE]
 > **MCP Transports & Operational Nuances**
 > 
-> * **Standard Input/Output (`stdio`) Transport**: The host process launches the MCP server as a local child process. All communication occurs over `stdin` and `stdout` using newline-delimited JSON-RPC framing. Server developers must never print arbitrary debug strings or stack traces to `stdout`: doing so corrupts the JSON-RPC framing parser and causes the host client to sever the connection. All server diagnostics, metrics, and debug logs must be routed exclusively to `stderr`.
+> * **Standard Input/Output (`stdio`) Transport**: The host process launches the MCP server as a local child process. All communication occurs over `stdin` and `stdout` using newline-delimited JSON-RPC framing. Server Developers must never print arbitrary debug strings or stack traces to `stdout`: doing so corrupts the JSON-RPC framing parser and causes the host client to sever the connection. All server diagnostics, metrics, and debug logs must be routed exclusively to `stderr`.
+> * **CLI Management (`agy mcp`)**: In Antigravity CLI (`agy` v1.6.1+), you can register and toggle both `stdio` and Streamable HTTP MCP servers directly from the shell via `agy mcp` (`add`, `remove`, `list`, `enable`, `disable`) or interactively via `/mcp`, rather than hand-editing raw JSON files every time.
 > * **Server Configuration Flags (`--slim`)**: In some MCP servers (such as `chrome-devtools-mcp`), configuration flags like `--slim` can be passed in server startup arguments to streamline telemetry, stripping heavy DOM trees or screenshot payloads to preserve context tokens. Note that `--slim` is an MCP server configuration flag, not an Antigravity IDE or CLI flag.
 
 #### Deterministic Tools vs. Probabilistic Hallucination
@@ -604,28 +607,28 @@ When an agent needs to verify a web-based service, test an internal dashboard, o
 
 In this hands-on lab, you will author a production-grade custom skill in Antigravity IDE to automate the triage and formatting of incoming vendor vulnerability bulletins.
 
-You will configure persistent workspace guardrails in `AGENTS.md`, construct a modular skill in `.agents/skills/soc-cve-triage/SKILL.md` with structured YAML frontmatter, wire a deterministic Python validator script (`.agents/skills/soc-cve-triage/scripts/cve_validator.py`), and test dynamic skill discovery against a live vulnerability advisory.
+You will configure persistent workspace guardrails in `AGENTS.md`, construct a modular skill in `.agents/skills/soc-cve-triage/SKILL.md` with structured YAML frontmatter, wire a deterministic Python validator script (`.agents/skills/soc-cve-triage/scripts/cve_validator.py`) including full CVSS v3.1 vector verification, test dynamic skill discovery against a synthetic training vulnerability advisory (complete with RFC 5737/2606 indicators to test IOC defanging), and dispatch an isolated read-only subagent to audit the completed briefing.
 
 For the complete step-by-step walkthrough, sample advisories, helper scripts, and grading rubric, refer to the standalone guide:
 
-👉 **[Lab 3B Reference Guide: Authoring a Custom SecOps Triage Skill](/genai-for-tinkerers/labs/module3/lab3b/)**
+👉 **[Lab 3B Reference Guide: Authoring a Custom SecOps Triage Skill & Subagent Verification](/genai-for-tinkerers/labs/module3/lab3b/)**
 
 ### Lab 3B Objectives & Requirements
 
 1. **Configure Master Workspace Rules (`AGENTS.md`)**: Enforce repository-level operational guardrails, non-destructive terminal policies, and defanged indicators of compromise.
 2. **Author a Modular Custom Skill (`SKILL.md`)**: Build a modular workspace skill with structured YAML frontmatter for on-demand discovery and context preservation.
-3. **Integrate Deterministic Helper Utilities**: Author a local Python utility script (`cve_validator.py`) to handle deterministic regex parsing and CVSS scoring rather than relying on probabilistic LLM attention.
-4. **Verify Dynamic Skill Discovery & Execution**: Trigger the custom skill using an unformatted vulnerability advisory and verify that the IDE automatically discovers, indexes, and loads the skill playbook on demand.
+3. **Integrate Deterministic Helper Utilities**: Author a local Python utility script (`cve_validator.py`) to handle deterministic regex parsing, CVSS v3.1 vector calculation, and score bounds validation rather than relying on probabilistic LLM attention.
+4. **Verify Dynamic Skill Discovery & Read-Only Subagent Audit**: Trigger the custom skill against the synthetic advisory (`advisory_raw.txt`), verify IOC defanging, and dispatch an isolated read-only subagent to audit the generated briefing against `AGENTS.md` and `SKILL.md`.
 
 ### Lab 3B Deliverables
 
 Submit the following items to verify successful completion:
 
-* **1. Custom Skill Spec (`SKILL.md`)**: Valid YAML frontmatter (`name`, `description`), variable-length sequence regex, and full severity matrix including None (0.0).
-* **2. Deterministic Helper Script (`cve_validator.py`)**: Python validator script returning structured JSON output with bounds checking.
+* **1. Custom Skill Spec (`SKILL.md`)**: Valid YAML frontmatter (`name`, `description`), variable-length sequence regex, full severity matrix including None (0.0), and 3-argument validator invocation (`<CVE_ID> <CVSS_SCORE> [VECTOR_STRING]`).
+* **2. Deterministic Helper Script (`cve_validator.py`)**: Python validator script returning structured JSON output with bounds checking and CVSS v3.1 vector verification.
 * **3. Master Rules (`AGENTS.md`)**: Clean workspace rules enforcing non-destructive terminal operations and defanged IOCs.
-* **4. Executive Triage Deliverable**: Rendered markdown report adhering strictly to the schema (Executive Summary, Matrix, Action Items).
-* **5. Execution Verification Proof**: Screenshot or transcript excerpt showing the agent calling the helper script and discovering the skill on demand.
+* **4. Executive Triage Deliverable**: Rendered markdown report adhering strictly to the schema (Executive Summary, Matrix, Action Items) with every IP and domain properly defanged.
+* **5. Subagent Audit & Transcript Proof**: Read-only subagent verification checklist output plus a `transcript.jsonl` excerpt showing dynamic skill loading and deterministic helper execution.
 
 ---
 
@@ -642,7 +645,7 @@ Submit the following items to verify successful completion:
 <div class="module-nav">
   <a href="/genai-for-tinkerers/Module2.html" class="module-nav-link prev">
     <span class="module-nav-label">Previous Module</span>
-    <span class="module-nav-title">← Module 2: Grounded GenAI Usage: NotebookLM & Gems</span>
+    <span class="module-nav-title">← Module 2: Grounded GenAI Usage: Gemini Notebook & Gems</span>
   </a>
   <a href="/genai-for-tinkerers/Module4.html" class="module-nav-link next">
     <span class="module-nav-label">Next Module</span>

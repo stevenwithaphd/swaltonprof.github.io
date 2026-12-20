@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Module 4: Local Open-Weight Inference & Hardware Architecture"
-date: 2026-09-17
+date: 2026-12-20
 description: "The engine does not care about your hopes; it responds only to fuel flow, valve clearance, and thermal load."
 ---
 
@@ -19,7 +19,7 @@ description: "The engine does not care about your hopes; it responds only to fue
 
 # The Vehicle Metaphor: The Engine Swap & The Dyno Bench
 
-In [Module 1](/genai-for-tinkerers/Module1.html), we unpacked the raw physics of Large Language Models: treating them as untrusted, non-deterministic crate motors that burn prompt tokens and spit out probabilistic completions. In [Module 2](/genai-for-tinkerers/Module2.html), we plumbed clean fuel lines using Google NotebookLM and tailored custom driving profiles with Gemini Gems. In [Module 3](/genai-for-tinkerers/Module3.html), we installed the steering rack, cockpit gauges, and pit crew using modern agentic IDE loops, custom skills, and diagnostic sidecars.
+In [Module 1](/genai-for-tinkerers/Module1.html), we unpacked the raw physics of Large Language Models: treating them as untrusted, non-deterministic crate motors that burn prompt tokens and spit out probabilistic completions. In [Module 2](/genai-for-tinkerers/Module2.html), we plumbed clean fuel lines using Google Gemini Notebook (formerly NotebookLM) and tailored custom driving profiles with Gemini Gems. In [Module 3](/genai-for-tinkerers/Module3.html), we installed the steering rack, cockpit gauges, and pit crew using modern agentic IDE loops, custom skills, and diagnostic sidecars.
 
 Now, in Module 4, we perform **The Engine Swap**:
 
@@ -60,7 +60,7 @@ Now, in Module 4, we perform **The Engine Swap**:
 > [!NOTE]
 > **A Note on Hardware Prerequisites**
 > 
-> The reason I didn't provide any hardware requirements here is any halfway modern Windows, Mac, or Linux environment can run this, even your phone can! Whether you are running a high-end desktop workstation with dedicated graphics, an Apple Silicon laptop with unified memory, an AMD APU, an older office PC relying strictly on system RAM, or an Android phone running local models through platforms like the [Google AI Edge Gallery](https://github.com/google-ai-edge/gallery), you have enough hardware to run local models today. This module will show you how to profile your specific machine, understand the physical constraints of memory and compute, and pick an engine that matches your chassis.
+> The reason I didn't provide any hardware requirements here is any halfway modern Windows, Mac, or Linux environment can run this, even your phone can! Whether you are running a high-end desktop workstation with dedicated graphics, an Apple Silicon laptop with unified memory, an AMD APU, an older office PC relying strictly on system RAM, or an Android or iOS (iOS 17+) smartphone running local models through platforms like the [Google AI Edge Gallery](https://github.com/google-ai-edge/gallery), you have enough hardware to run local models today. This module will show you how to profile your specific machine, understand the physical constraints of memory and compute, and pick an engine that matches your chassis.
 
 * TOC
 {:toc}
@@ -104,7 +104,7 @@ By the end of this module, Practitioners will be able to:
 
 1. **Calculate Hardware Memory & Bandwidth Budgets**: Apply the inference roofline relationship (`Speed ≈ Bandwidth / Footprint`) and sizing formulas to determine whether a model fits in high-speed VRAM, unified memory, or system RAM before loading weights.
 2. **Evaluate Model Architectures & Valvetrains**: Contrast Dense models with Mixture of Experts (MoE) routing, analyze modern tokenizer vocabulary compression, and assess speculative decoding pipelines for inference acceleration.
-3. **Select & Profile Quantization Formats**: Differentiate between GGUF k-quants (`Q4_K_M`, `Q8_0`), AWQ, and EXL2 formats, calculating their impact on weight retention and Key-Value (KV) cache memory scaling.
+3. **Select & Profile Quantization Formats**: Differentiate between GGUF k-quants (`Q4_K_M`, `Q8_0`), AWQ, and EXL3 (`ExLlamaV3`) formats, calculating their impact on weight retention and Key-Value (KV) cache memory scaling.
 4. **Deploy & Calibrate Local Inference Engines**: Operate desktop dyno benches (LM Studio) and headless background daemons (Ollama, `llama-server`) with appropriate GPU offload layers, context limits, and thermal fan curves.
 5. **Integrate Local Models via OpenAI-Compatible REST Endpoints**: Connect client scripts, agentic IDEs, and automation harnesses to local inference daemons using standard RESTful HTTP JSON payloads and Server-Sent Events (SSE) without modifying upstream application code.
 
@@ -112,7 +112,7 @@ By the end of this module, Practitioners will be able to:
 
 ## 1. Local Metal vs. Cloud Subscriptions
 
-For the past three modules, we leaned on cloud-hosted models. In Module 2, Google NotebookLM parsed our documents, and Gemini Gems executed custom instructions. In Module 3, our agentic IDE communicated with frontier models to plan, search, and refactor our codebase. 
+For the past three modules, we leaned on cloud-hosted models. In Module 2, Google Gemini Notebook parsed our documents, and Gemini Gems executed custom instructions. In Module 3, our agentic IDE communicated with frontier models to plan, search, and refactor our codebase. 
 
 Cloud models provide massive reasoning capacity and hundred-thousand-token context windows. However, in enterprise environments and privacy-conscious shops, relying strictly on cloud APIs introduces severe friction:
 
@@ -124,7 +124,7 @@ Cloud models provide massive reasoning capacity and hundred-thousand-token conte
 | Data Privacy           | Data crosses third-party networks & cloud caches | Air-gapped capable; data never leaves RAM/VRAM   |
 | Availability & Offline | Dependent on broadband, outages, and rate limits | 100% offline, field-ready on flights or disaster |
 | Predictability & Drift | Silent model swaps, upstream safety retuning     | Exact model weights frozen forever on your disk  |
-| Latency Profile        | Round-trip network ping plus queueing delays     | Deterministic local bus speeds (1ms to 20ms TTFT)|
+| Latency Profile        | Round-trip network ping plus queueing delays     | Zero WAN hops; TTFT set by local prefill compute |
 | Customization          | Prompt framing and fragile system instructions   | Modelfiles, full parameter tuning, quantization  |
 +------------------------+--------------------------------------------------+--------------------------------------------------+
 ```
@@ -133,16 +133,16 @@ As an Operator or Engineer, your goal is not to abandon cloud models entirely; i
 
 ### On-Device Inference on Mobile: Google AI Edge Gallery
 
-Local inference is no longer restricted to expensive liquid-cooled server racks. Advances in lightweight architectures and efficient execution runtimes, such as Google's [LiteRT execution runtime](https://developers.google.com/edge/litert), mean that modern consumer smartphones can run capable language and vision models directly in device memory.
+Local inference is no longer restricted to expensive liquid-cooled server racks. Advances in lightweight architectures and efficient execution runtimes, such as Google's [LiteRT execution runtime](https://developers.google.com/edge/litert), mean that modern consumer smartphones (both Android and iOS 17+) can run capable language and vision models directly in device memory.
 
-To see this architecture running in production on commercial mobile hardware, explore the open-source [Google AI Edge Gallery repository](https://github.com/google-ai-edge/gallery), which bundles Kotlin and Jetpack Compose bindings for on-device inference:
+To see this architecture running in production on commercial mobile hardware, explore the open-source [Google AI Edge Gallery repository](https://github.com/google-ai-edge/gallery), which now ships on both Android (Kotlin / Jetpack Compose) and the Apple App Store (iOS 17+):
 
 ```text
 +------------------------------------------------------------------------+
 |                   ON-DEVICE MOBILE INFERENCE STACK                     |
 |                                                                        |
 |   +----------------------------------------------------------------+   |
-|   |          Google AI Edge Gallery App (Kotlin / Jetpack)         |   |
+|   |        Google AI Edge Gallery App (Android & iOS 17+)          |   |
 |   |   (Offline Chat, Thinking Mode, Media Search, Document Reader) |   |
 |   +----------------------------------------------------------------+   |
 |                                   |                                    |
@@ -152,18 +152,18 @@ To see this architecture running in production on commercial mobile hardware, ex
 |                                   |                                    |
 |   +----------------------------------------------------------------+   |
 |   |      Mobile Hardware Acceleration (Snapdragon NPU / Adreno /   |   |
-|   |      MediaTek APU / ARM NEON CPU & 8GB-16GB Unified LPDDR5X)   |   |
+|   |      MediaTek APU / Apple Metal & Neural Engine / LPDDR5X)     |   |
 |   +----------------------------------------------------------------+   |
 |                                   |                                    |
 |   +----------------------------------------------------------------+   |
-|   |   Quantized Edge Weights: Gemma E2B / E4B (INT4 / INT8 Format) |   |
+|   |   Quantized Edge Weights: Gemma 4 E2B / E4B (INT4 / INT8)      |   |
 |   +----------------------------------------------------------------+   |
 +------------------------------------------------------------------------+
 ```
 
-The mobile inference stack ties directly into [Google's LiteRT-LM on-device inference guide](https://developers.google.com/edge/litert-lm) (successor to MediaPipe LLM Inference), providing on-device execution for lightweight models. Lightweight open-weight weights, such as [Google DeepMind's Gemma open models](https://deepmind.google/models/gemma/), are specifically engineered to run within constrained edge and laptop memory envelopes.
+The mobile inference stack ties directly into [Google's LiteRT-LM on-device inference guide](https://developers.google.com/edge/litert-lm) (successor to MediaPipe LLM Inference), providing on-device execution for lightweight models. Lightweight open-weight models, such as [Google DeepMind's Gemma open models](https://deepmind.google/models/gemma/), are specifically engineered to run within constrained edge and laptop memory envelopes.
 
-When running Edge Gallery on an Android device:
+When running Edge Gallery on an Android or iOS (17+) device:
 1. **Zero Network Requirement**: You can turn on Airplane Mode, disconnect from Wi-Fi, and generate responses with zero external communication.
 2. **On-Device Thinking Mode**: The model exposes step-by-step reasoning tokens locally before presenting its final synthesis, allowing you to observe internal reasoning without incurring cloud round trips.
 3. **Local Media Search & Audio Scribe**: Lightweight embedding models index personal photos and local device audio locally using natural language queries, keeping private family photos and meeting notes completely off cloud servers.
@@ -181,16 +181,16 @@ When selecting an engine block from an open-weight model catalog (such as Huggin
 In an internal combustion engine, engine displacement (measured in liters or cubic inches) determines the physical volume of the cylinders. More displacement allows the engine to burn more air and fuel per stroke, producing higher torque at the expense of heavier weight and higher fuel consumption.
 
 In Large Language Models, **parameter count** represents cognitive displacement:
-* **Small Displacement (1B-4B Parameters)**: Built for nimble utility, lightweight text transformation, and edge execution. These models can fit in 1GB to 3.5GB of RAM, making them ideal for phones, lightweight background services, and instant log parsers.
-* **Medium Displacement (7B-14B Parameters)**: The golden daily-driver tier. These models strike an outstanding balance between complex instruction following, code generation, and memory footprint. In 4-bit quantization, they require 4GB to 9GB of VRAM, running comfortably on entry-level consumer GPUs and unified memory laptops.
-* **Large Displacement (26B-34B Parameters)**: High-torque analytical power. These models handle deep multi-step reasoning, dense technical refactoring, and nuanced contextual synthesis. They demand 16GB to 24GB of VRAM, requiring high-end desktop graphics cards or 32GB+ unified memory machines.
-* **Heavy Industrial Displacement (70B-125B+ Parameters)**: Enterprise-scale open-weight power. These models rival frontier commercial APIs in complex domain reasoning, but they require dual-GPU configurations (40GB-48GB+ VRAM) or high-capacity unified memory workstations.
+* **Small Displacement (1B-4B Active Parameters)**: Built for nimble utility, lightweight text transformation, and edge execution. Standard 1B to 4B models fit in 1GB to 3.5GB of RAM (note that multimodal models with Per-Layer Embeddings such as `Gemma 4 E4B` hold ~7.9B stored weights, taking ~5.5GB to 6.3GB in 4-bit quantization while running at 4B active compute), making them ideal for phones, background services, and fast log parsers.
+* **Medium Displacement (7B-14B Parameters)**: The golden daily-driver tier. These models strike an outstanding balance between complex instruction following, code generation, and memory footprint. In 4-bit quantization, they require ~4.5GB to 9.5GB of VRAM for weights plus KV-cache headroom, running cleanly on 8GB to 16GB consumer GPUs and 16GB+ unified memory laptops.
+* **Large Displacement (26B-34B Parameters)**: High-torque analytical power. These models handle deep multi-step reasoning, dense technical refactoring, and nuanced contextual synthesis. In 4-bit quantization, weights alone occupy ~16GB to 21GB, so with KV-cache and desktop overhead they require **24GB to 32GB+ VRAM** (RTX 3090/4090/5090) or **32GB+ unified memory** machines.
+* **Heavy Industrial Displacement (70B-125B+ Parameters)**: Enterprise-scale open-weight power. These models rival frontier commercial APIs in complex domain reasoning, but they require multi-GPU configurations (48GB+ VRAM) or high-capacity unified memory workstations (64GB to 192GB+ depending on density and quantization).
 
 ### Dense vs. Mixture of Experts (MoE)
 
 Historically, open-weight models were strictly **Dense**: every single weight across all layers activated for every token generated. If you ran an 8B dense model, all 8 billion parameters participated in calculating token number one, token number two, and token number one hundred.
 
-Modern architectures frequently employ **Mixture of Experts (MoE)**, pioneering approaches explored in William Fedus, Barret Zoph, and Noam Shazeer's foundational [Switch Transformer research](https://arxiv.org/abs/2101.03961) and generalized across modern production models:
+Modern architectures frequently employ **Mixture of Experts (MoE)**, building on William Fedus, Barret Zoph, and Noam Shazeer's foundational [Switch Transformer research](https://arxiv.org/abs/2101.03961) and evolving from early coarse-grained MoE layouts (such as Mixtral 8x7B activating 2 of 8 experts) into today's fine-grained MoE designs:
 
 ```text
 +------------------------------------------------------------------------+
@@ -201,35 +201,33 @@ Modern architectures frequently employ **Mixture of Experts (MoE)**, pioneering 
 +------------------------------------------------------------------------+
 
 +------------------------------------------------------------------------+
-|                     MIXTURE OF EXPERTS (MoE)                           |
+|           FINE-GRAINED MIXTURE OF EXPERTS (e.g. Gemma 4 26B A4B)       |
 |                                                                        |
-|                      +--- Expert 1 (Math & Logic)                      |
+|                      +--> [ Shared Expert (Always Active) ]            |
 |                      |                                                 |
-|   Prompt Tokens ---> |--> Expert 2 (Coding & Syntax)  ---> Output      |
-|     (Router Selects  |                                                 |
-|      Top 2 Experts)  +--- Expert 3 (Prose & Flow)                      |
-|                      |                                                 |
-|                      +--- Expert 4 (Creative Writing)                  |
+|   Prompt Tokens ---> +--> [ Gating Router Picks Top-8 of 128 Experts ] |
+|                      |       e.g., Experts #4, #19, #42, #88 ...       |
+|                      +--> [ Remaining 120 Experts Idle This Token ]    |
 |                                                                        |
-|   Total Footprint Stored in Memory: 26B Parameters                     |
-|   Active Compute per Generated Token: ~4B Parameters                   |
+|   Total Footprint Stored in Memory: ~25.2B-26B Parameters (~16-17GB Q4)|
+|   Active Compute per Generated Token: ~3.8B Parameters ("A4B")         |
 +------------------------------------------------------------------------+
 ```
 
 An MoE model functions like an engine with variable displacement and selective cylinder deactivation:
-1. **Total Parameters (Storage Footprint)**: All expert networks (for example, 26B parameters across eight experts) must reside loaded in RAM or VRAM. If you lack the memory to store the entire 26B model, it will not run.
-2. **Active Parameters (Compute Cost)**: For any given token, an internal gating router directs the input to only a small fraction of the available experts (typically two out of eight, resulting in roughly 4B active parameters). 
+1. **Total Parameters (Storage Footprint)**: Every expert sub-network (for example, all 128 routed experts plus the shared expert across every layer in `Gemma 4 26B A4B`, totaling ~25.2B to 26B stored parameters) must reside loaded in RAM or VRAM. If you lack the memory to hold the full ~16GB to 17GB quantized footprint plus KV cache, it will spill to slow memory or fail to load.
+2. **Active Parameters (Compute & Bandwidth Cost)**: For each generated token, a lightweight gating router selects only a tiny slice of the pool (in `Gemma 4 26B A4B`, the **Top 8 out of 128 routed experts alongside a shared expert**, totaling only **~3.8B active parameters** per token; whereas older architectures like Mixtral routed 2 of 8 larger experts).
 
-The result is a major efficiency win: you get the broad knowledge base and nuanced reasoning of a 26B model while computing tokens at the speed of a lean 4B model. The trade-off is memory capacity: you need the VRAM storage of a large engine, but you only burn the compute fuel of a compact one.
+The result is a major efficiency win: you get the broad knowledge base and nuanced reasoning of a ~26B model while streaming weights and computing tokens at the speed of a lean ~4B model. The trade-off is memory capacity: you need the VRAM storage of a large engine, but you only burn the compute and memory-bus bandwidth of a compact one.
 
 ### Modern Flexible Model Families
 
 When surveying today's open-weight ecosystem, avoid chasing whatever model topped social media yesterday. Instead, look for well-engineered model families that provide consistent behavior across multiple scales:
 
-* **The Gemma 4 Family**: Modern architectures are engineered to scale seamlessly across hardware tiers. Building on the knowledge distillation foundations documented in [Google DeepMind's Gemma technical report](https://arxiv.org/abs/2408.00118), the current Apache 2.0 licensed [Gemma 4 model lineup](https://deepmind.google/models/gemma/) spans the entire local hardware spectrum. An Engineer can deploy ultra-compact `E2B` or `E4B` audio-vision-text weights directly onto a mobile phone or edge IoT board, run a `12B` unified multimodal model on an everyday Developer laptop to inspect screenshots and documentation, and scale up to the `26B` Mixture of Experts variant (which activates only 3.8B parameters per token) or the `31B` dense workstation model with a 256K context window when tackling deep architectural refactoring.
-* **The Qwen 3.8 Family & Dedicated Coder Variants**: In [Alibaba Cloud's Qwen open-weight collection](https://huggingface.co/Qwen), the **Qwen 3.8** generation illustrates how modern dense and sparse designs complement each other on local metal. **`Qwen3.8-27B`** has become a community favorite for single-GPU workstations (fitting inside 16GB to 24GB of VRAM in 4-bit quantization) and unified memory machines, pairing native vision-language understanding, toggleable thinking modes, and a 262K context window with reasoning that rivals much larger models. For high-velocity agentic loops, **`Qwen3.8-Flash-Next`** combines a sparse MoE layout (125B MoE parameters plus a 51B N-gram embedding lookup table, with only 6B active per token) to maximize tokens per second. Meanwhile, specialized coding engines in the [Qwen3-Coder family](https://github.com/QwenLM/Qwen3-Coder) (which superseded the legacy Qwen2.5-Coder repository), including **`Qwen3-Coder-Next`** (an 80B MoE model activating just 3B parameters per token) alongside proven dense 7B and 14B coder variants (like `qwen2.5-coder:7b`), are trained with intensive reinforcement learning on git diffs, compiler tracebacks, and automated test suites, routinely outperforming general-purpose models twice their size on software tasks.
+* **The Gemma 4 Family**: Modern architectures are engineered to scale seamlessly across hardware tiers. Building on the knowledge distillation foundations documented in [Google DeepMind's Gemma technical report](https://arxiv.org/abs/2408.00118), the Apache 2.0 licensed [Gemma 4 model lineup](https://deepmind.google/models/gemma/) spans the entire local hardware spectrum. An Engineer can deploy ultra-compact `E2B` weights (~3.1GB to 3.5GB in `Q4_K_M`) onto a smartphone, edge IoT board, or 4GB-6GB laptop, step up to `E4B` (effective 4B compute with ~7.9B stored Per-Layer Embedding and multimodal parameters occupying ~5.5GB to 6.33GB in `Q4_K_M`, suited to 8GB-12GB+ VRAM or 16GB+ unified memory laptops), run `12B` on 16GB+ desktop rigs, and scale up to the fine-grained `26B A4B` MoE variant (128 routed experts, Top-8 + shared, ~3.8B active) or the `31B` dense workstation model with a 256K context window on 24GB-32GB+ VRAM or 32GB+ unified memory machines.
+* **The Qwen 3.8 Family & Dedicated Coder Variants**: In [Alibaba Cloud's Qwen open-weight collection](https://huggingface.co/Qwen), the **Qwen 3.8** generation illustrates how modern dense and sparse designs complement each other on local metal. **`Qwen3.8-27B`** has become a community favorite for high-end single-GPU workstations (**24GB to 32GB+ VRAM**, such as an RTX 3090, 4090, or 5090, or **32GB+ unified memory** machines, since its `Q4_K_M` weights alone sit around ~17GB-18GB before KV cache), pairing native vision-language understanding, toggleable thinking modes, and a 262K context window with reasoning that rivals much larger models. For heavy multi-expert serving on high-memory workstations (**192GB+ unified memory** like Apple Silicon Ultra or AMD Gorgon Halo, or lower-bit quantization), **`Qwen3.8-Flash-Next`** combines a massive sparse MoE layout (125B MoE parameters plus a 51B N-gram embedding lookup table, occupying ~120GB in `Q4_K_M`, with only 6B active per token; on a 128GB unified node it intentionally triggers LM Studio's `✕ Likely too large` guardrail as we observe in Lab 4A). Meanwhile, specialized coding engines in the [Qwen3-Coder family](https://github.com/QwenLM/Qwen3-Coder) (which superseded the legacy Qwen2.5-Coder repository), including **`Qwen3-Coder-Next`** (an 80B MoE model activating just 3B parameters per token, fitting comfortably on 64GB-128GB+ unified memory) alongside proven dense 7B and 14B coder variants (like `qwen2.5-coder:7b`), routinely outperform general-purpose models twice their size on software tasks.
 * **Nimble Conversational Engines**: Compact models like `Qwen3-4B` and `Llama 3.2 3B` prioritize low latency and clean conversational flow, making them ideal for desktop sidecar assistants where instant time-to-first-token matters more than heavy mathematical theorem proving.
-* **Dedicated Local Agentic Models**: Larger Apache 2.0 releases like Meta's 30B dense `Muse Glimmer` target single-GPU and unified-memory workstations specifically for multi-step coding, planning, and tool-use loops.
+* **Dedicated Local Agentic Models**: Meta's Apache 2.0 30B dense multimodal **`Muse Glimmer 1.5`** (featuring a 1-million-token context window, native image/video input, and tunable reasoning effort from `low` to `xhigh`) targets **24GB to 32GB discrete GPUs (like an RTX 4090 or RTX 5090) and 32GB+ unified-memory workstations** specifically for multi-step coding, planning, and tool-use loops.
 
 ### Tokenizers & Subword Vocabularies
 
@@ -320,7 +318,7 @@ For example, consider a 7B parameter model quantized to 4-bit precision, occupyi
 
 This mathematical relationship explains why a powerful 32-core workstation CPU struggles to generate more than 10 tokens per second when running completely in system RAM: the compute cores suffer from fuel starvation, waiting for the relatively narrow system memory bus to deliver the model weights.
 
-* **The Unified Capacity vs. Bus Width Paradox (The Ford Ranger Towing a 3500 Gooseneck Trailer)**: This formula also exposes a critical trade-off in compact unified-memory AI workstations like **AMD Strix Halo (Ryzen AI Max+ 395)** and the **Nvidia DGX Spark (GB10 Grace Blackwell)**. Both platforms can be configured with up to **128GB of unified LPDDR5X memory**, allowing you to load huge 70B dense models or multi-model pipelines that would never fit inside a 16GB or 24GB discrete graphics card. However, both wire that massive 128GB memory pool across a **256-bit memory bus**, topping out around **256 GB/s to 273 GB/s** of bandwidth (compared to 736 GB/s to 1,000+ GB/s on discrete GDDR6X/GDDR7 desktop GPUs or 800 GB/s on wide-bus Apple M-series Ultra chips). Having 128GB of RAM fed by a 256-bit bus is **akin to hitching a heavy-duty livestock trailer built for a one-ton 3500 dually pickup behind a mid-size Ford Ranger**. The Ranger can physically hook up to the trailer and pull it down a flat road (which beats a two-seat sports car that cannot even attach the hitch!), but you are not winning any drag races up a mountain pass with a 70B dense load on the hitch. This exact bottleneck is why sparse Mixture of Experts models (like `Gemma 4 26B MoE`, `Qwen3-Coder-Next`, or `Qwen3.8-Flash-Next`) shine so brightly on Strix Halo and DGX Spark: you park the massive 80B to 125B trailer in the 128GB memory bay, while the 256-bit fuel line only has to haul 3B to 6B active parameters per token!
+* **The Unified Capacity vs. Bus Width Paradox (The Ford Ranger Towing a 3500 Gooseneck Trailer)**: This formula also exposes a critical trade-off in compact unified-memory AI workstations like **AMD Strix Halo (Ryzen AI Max+ 395)**, refreshed **Gorgon Halo (up to 192GB)**, and the **Nvidia DGX Spark (GB10 Grace Blackwell)**. Strix Halo and DGX Spark configure up to **128GB of unified LPDDR5X memory** (with DGX Spark supporting up to 200B-parameter FP4 inference and 70B local fine-tuning, and Gorgon Halo scaling to 192GB), allowing you to load huge 70B dense models or multi-model pipelines that would never fit inside a 16GB, 24GB, or even 32GB discrete graphics card. However, Strix Halo and DGX Spark wire that massive 128GB memory pool across a **256-bit memory bus**, topping out around **256 GB/s to 273 GB/s** of bandwidth (compared to 1,008 GB/s on an RTX 4090, **1,792 GB/s** on an **RTX 5090 32GB GDDR7**, or **800 GB/s to 1.2 TB/s** on wide-bus Apple Silicon Ultra chips like the M5 Ultra). Having 128GB of RAM fed by a 256-bit bus is **akin to hitching a heavy-duty livestock trailer built for a one-ton 3500 dually pickup behind a mid-size Ford Ranger**. The Ranger can physically hook up to the trailer and pull it down a flat road (which beats a two-seat sports car that cannot even attach the hitch!), but you are not winning any drag races up a mountain pass with a 70B dense load on the hitch. This exact bottleneck is why sparse Mixture of Experts models (like `Gemma 4 26B A4B` or `Qwen3-Coder-Next`, and `Qwen3.8-Flash-Next` on 192GB+ Gorgon Halo / Apple Ultra rigs) shine so brightly on unified-memory nodes: you park the massive parameter trailer in the unified memory bay while the fuel line only streams 3B to 6B active parameters per token!
 
 ### Hardware Acceleration Profiles
 
@@ -330,15 +328,16 @@ Different hardware architectures tackle this memory bus challenge through distin
 +-----------------------+--------------------+---------------------+---------------------------------------------------+
 | Hardware Architecture | Memory Bus Speed   | Primary Backends    | Practical Operational Profile                     |
 +-----------------------+--------------------+---------------------+---------------------------------------------------+
-| Dedicated Nvidia GPUs | 500 to 1,000+ GB/s | CUDA, TensorRT-LLM  | Gold standard for raw speed; strictly capped by   |
-| (RTX 3080/4080/4090)  | (GDDR6 / GDDR6X)   |                     | discrete VRAM limits (8GB to 24GB).               |
+| Dedicated Nvidia GPUs | 500 to 1,792 GB/s  | CUDA, TensorRT-LLM  | Gold standard for raw speed; discrete VRAM caps   |
+| (RTX 3080/4090/5090)  | (GDDR6X / GDDR7)   |                     | span 8GB-24GB up to 32GB on RTX 5090 (512-bit).   |
 |                       |                    |                     |                                                   |
-| Apple Silicon         | 150 to 800+ GB/s   | Metal, Apple MLX    | Unified memory architecture allows allocating up  |
-| (M-Series Pro/Max)    | (Unified LPDDR5)   |                     | to ~75% of system RAM by default (96GB on 128GB). |
-|                       |                    |                     | Wide 512-bit+ buses on Max/Ultra models.          |
+| Apple Silicon         | 150 to 1,200 GB/s  | Metal, Apple MLX    | Unified memory allocates ~75% of RAM by default;  |
+| (M-Series Pro/Max/    | (Unified LPDDR5X)  |                     | M5 Ultra hits 1.2 TB/s across up to 512GB RAM.    |
+|  M5 Ultra)            |                    |                     |                                                   |
 |                       |                    |                     |                                                   |
-| Compact Unified Nodes | 215 to 273 GB/s    | ROCm, Vulkan, CUDA  | Huge 96GB-128GB unified memory on a 256-bit bus.  |
-| (Strix Halo / Spark)  | (256-bit LPDDR5X)  |                     | Fits massive models; ideal for MoE (3B-6B active).|
+| Compact Unified Nodes | 256 to 273 GB/s    | ROCm 10, Vulkan,    | 128GB (Strix Halo / DGX Spark) to 192GB (Gorgon   |
+| (Strix/Gorgon Halo,   | (256-bit LPDDR5X)  | CUDA                | Halo) unified RAM; ideal for MoE (3B-6B active).  |
+|  DGX Spark)           |                    |                     |                                                   |
 |                       |                    |                     |                                                   |
 | Standard System CPU   | 40 to 85 GB/s      | AVX-512, AMX, NEON  | Universal compatibility; runs on any PC or VM.    |
 | (Intel / AMD Desktop) | (Dual-Channel DDR5)|                     | Throughput is limited (3-12 tok/s), but can load  |
@@ -349,22 +348,22 @@ Different hardware architectures tackle this memory bus challenge through distin
 ### Acceleration Backends: CUDA, ROCm, MLX, and CPU Fallback
 
 To bridge the software runtime and the physical silicon, your inference engine relies on specialized acceleration backends:
-1. **Nvidia CUDA & TensorRT-LLM**: On dedicated discrete GPUs, [Nvidia's CUDA compute architecture](https://developer.nvidia.com/cuda) remains the industry baseline, delivering dedicated tensor core acceleration. When tuning dedicated server cards for peak throughput, Engineers compile model graphs using [Nvidia's TensorRT-LLM library](https://github.com/NVIDIA/TensorRT-LLM) to fuse attention kernels and eliminate memory bandwidth waste.
-2. **AMD ROCm**: For AMD discrete GPUs and unified memory APUs, [AMD's ROCm documentation](https://rocm.docs.amd.com/en/latest/) outlines the software stack needed to map matrix operations directly to RDNA and CDNA compute units.
+1. **Nvidia CUDA & TensorRT-LLM**: On dedicated discrete GPUs (scaling up to the 32GB GDDR7 RTX 5090 and Blackwell datacenter silicon), [Nvidia's CUDA compute architecture](https://developer.nvidia.com/cuda) remains the industry baseline, delivering dedicated tensor core acceleration. When tuning dedicated server cards for peak throughput, Engineers compile model graphs using [Nvidia's TensorRT-LLM library](https://github.com/NVIDIA/TensorRT-LLM) to fuse attention kernels and eliminate memory bandwidth waste.
+2. **AMD ROCm 10.0**: For AMD discrete GPUs and unified memory APUs (Strix Halo and Gorgon Halo), [AMD's ROCm 10.0 release](https://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html) and [ROCm documentation](https://rocm.docs.amd.com/en/latest/) unify the ROCm.AI and "TheRock" cross-platform build stacks to map matrix operations directly to RDNA and CDNA compute units across Linux and Windows.
 3. **Apple MLX & Metal**: On macOS hardware, [Apple's MLX array framework](https://github.com/ml-explore/mlx) exploits unified memory to execute multi-gigabyte models without duplicating weight tensors across separate buses. This zero-copy architecture is driven directly through the hardware-accelerated [Apple Metal framework](https://developer.apple.com/metal/), giving inference runtimes low-overhead access to unified GPU cores.
 4. **Cross-Platform Vulkan & CPU Fallback**: When operating on non-CUDA systems or integrated graphics, inference engines fall back on the cross-platform [Vulkan compute specification](https://www.vulkan.org/) to dispatch tensor operations across vendor boundaries. When no graphics accelerator is present, the runtime falls back to vector extensions (AVX-512, AMX, or ARM NEON) built directly into modern CPU instruction sets. While slower than dedicated silicon, it guarantees that any machine with sufficient RAM can execute the model.
 
 > [!TIP]
 > **Field Notes from the Server Room Floor**
 > 
-> * **PCIe Lane Bifurcation & Motherboard Topology**: When building a multi-GPU rig for local models, watch out for PCIe lane bifurcation. Consumer motherboards often wire the second x16 physical slot at electrical x4 or x8 through the chipset rather than directly to the CPU. While token generation (decode) is mostly bounded by on-card VRAM memory bus speed, prompt ingestion (prefill) and initial model weight loading depend heavily on PCIe bandwidth. If you drop a second GPU into an electrical x4 slot running over PCIe 3.0, loading a 16GB model will take noticeably longer, and multi-GPU tensor parallelism will choke on inter-card synchronization.
-> * **Thermal Heat Soak & Custom Fan Curves**: Dedicated GPUs are tuned from the factory for bursty gaming workloads, where fans spin up and down dynamically. In contrast, running high-context prompt prefill or batch inference puts sustained compute and memory controller pressure on your card for minutes at a time. On cards with GDDR6X memory (such as RTX 3080 and 3090 series), memory junction temperatures can easily reach 100°C while the core GPU temperature appears misleadingly cool. In production or home lab servers, set aggressive, static fan curves (60-70% minimum) using utilities like MSI Afterburner or Linux `nvidia-settings` before starting long batch jobs.
+> * **PCIe Lane Bifurcation & Motherboard Topology**: When building a multi-GPU rig for local models, watch out for PCIe lane bifurcation. Consumer motherboards often wire the second x16 physical slot at electrical x4 or x8 through the chipset rather than directly to the CPU. Once weights are loaded onto a single card, prompt prefill is compute-bound on-card (GPU TFLOPS) and token decode is VRAM-bandwidth-bound. However, **initial model weight loading from disk/RAM into VRAM, CPU-to-GPU partial layer offloading, and inter-card activation transfers during multi-GPU tensor parallelism** depend heavily on PCIe bandwidth. Dropping a second GPU into a chipset-routed PCIe 3.0 x4 slot drags down cold model loads and throttles multi-GPU synchronization.
+> * **Thermal Heat Soak & Custom Fan Curves**: Dedicated GPUs are tuned from the factory for bursty gaming workloads, where fans spin up and down dynamically. In contrast, running high-context prompt prefill or batch inference puts sustained compute and memory controller pressure on your card for minutes at a time. On cards with GDDR6X/GDDR7 memory (such as RTX 3080, 3090, 4090, and 5090 series), memory junction temperatures can climb quickly while the core GPU temperature appears misleadingly cool. In production or home lab servers, set aggressive, static fan curves (60-70% minimum) using utilities like MSI Afterburner or Linux `nvidia-settings` before starting long batch jobs.
 
 ---
 
 ## 4. Compression & Sizing: Quantization & KV Cache Math
 
-An uncompressed model weight is typically stored in full precision: 16-bit floating point (FP16 or BF16), requiring **2 bytes per parameter**. Under this standard:
+An uncompressed model weight is typically distributed in **16-bit half-precision floating point (`FP16` or `BF16`)**, requiring **2 bytes per parameter** (half the 4-byte footprint of 32-bit full precision `FP32`). Under this standard:
 * A 7B parameter model requires `7,000,000,000 * 2 bytes ≈ 14 GB` of memory just to hold the weights.
 * A 27B parameter model requires `27,000,000,000 * 2 bytes ≈ 54 GB` of memory.
 
@@ -396,7 +395,7 @@ The practical impact is substantial:
 * A 7B model drops from **~14GB** (`FP16`/`BF16`) down to **~4.3-4.5GB** in `Q4_K_M` (including GGUF metadata and unquantized tensors).
 * `Q4_K_M` averages roughly **4.9 bits per weight** on Llama 3.1 8B (4.58 GiB vs. 14.96 GiB in `F16`), shrinking model weights by roughly **70%** compared to 16-bit baselines while trading a modest amount of precision (typically evaluated using perplexity and KL divergence rather than a single universal accuracy percentage).
 
-Rather than rounding weights blindly, [Ji Lin and colleagues' AWQ research](https://arxiv.org/abs/2306.00978) demonstrated that protecting the top one percent of salient weights preserves reasoning quality under 4-bit quantization, with practical execution kernels provided in the [MIT HAN Lab AWQ repository](https://github.com/mit-han-lab/llm-awq). On consumer Nvidia rigs where raw decode speed is paramount, [turboderp's ExLlamaV2 runtime](https://github.com/turboderp-org/exllamav2) uses variable bit-rate quantization to pack maximum reasoning into tight VRAM limits. For general-purpose local tinkering across Windows, Mac, and Linux, **GGUF** remains the universal standard.
+Rather than rounding weights blindly, [Ji Lin and colleagues' AWQ research](https://arxiv.org/abs/2306.00978) demonstrated that protecting the top one percent of salient weights preserves reasoning quality under 4-bit quantization, with practical execution kernels provided in the [MIT HAN Lab AWQ repository](https://github.com/mit-han-lab/llm-awq). On consumer Nvidia rigs where raw decode speed is paramount, [turboderp's ExLlamaV3 runtime](https://github.com/turboderp-org/exllamav3) (superseding ExLlamaV2 / `EXL2`) introduces trellis-coded **`EXL3`** quantization with fractional bit-rates (~1.6 to 8 bits per weight) to pack maximum reasoning into tight VRAM limits. For general-purpose local tinkering across Windows, Mac, and Linux, **GGUF** remains the universal standard.
 
 ### The Total VRAM Sizing Formula
 
@@ -418,9 +417,9 @@ The KV cache avoids recalculating past tokens from scratch for every new word ge
 KV Cache Memory (Bytes) ≈ 2 * Layers * KV_Heads * Head_Dimension * Context_Length * Precision_Bytes
 ```
 
-On an 8B model with 32 layers (using 8 Grouped-Query Attention `KV_Heads`) and an 8,192-token context window:
-* Standard FP16 KV Cache: consumes approximately **1.0GB to 1.5GB** of additional VRAM.
-* Extended 32,768-token context window: consumes **4GB to 6GB** of additional VRAM purely for memory of past tokens!
+On a typical 8B model with 32 layers, 8 Grouped-Query Attention `KV_Heads`, and `Head_Dimension = 128` (`2 * 32 * 8 * 128 * Context_Length * 2 bytes` in FP16):
+* Standard 8,192-token context window (FP16 KV Cache): consumes exactly **1.0 GiB** (`~1.07 GB`) of VRAM purely for cached past tokens (or **0.5 GiB** with 8-bit `q8_0` KV quantization).
+* Extended 32,768-token context window (FP16 KV Cache): consumes **4.0 GiB** (`~4.29 GB`) of VRAM (or **2.0 GiB** with `q8_0` KV quantization), plus workspace scratch buffers!
 
 If you attempt to paste a massive 50-page document into a local model running on an 8GB graphics card, the KV cache will overflow your remaining VRAM, causing the driver to crash or spill over into slow system memory.
 
@@ -497,20 +496,21 @@ While LM Studio excels at visual exploration, [Ollama](https://ollama.com/) is t
 
 Ollama operates like a system service daemon (similar to Docker):
 * **CLI-First Ergonomics**: Downloading and running a model requires a single command (`ollama run gemma4:e4b`, `ollama run qwen3.8:27b`, or `ollama run qwen2.5-coder:7b`).
+* **Multi-Engine Architecture & VRAM-Tiered Context (`num_ctx`)**: Modern Ollama has evolved beyond a `llama.cpp`-only wrapper into a **multi-engine runtime**: on Apple Silicon Macs, it natively routes supported architectures through Apple's **MLX** backend for faster unified-memory prefill and MoE throughput, while running **`llama.cpp`** across Windows, Linux, CUDA, ROCm, Vulkan, and fallback models. Ollama also scales its default context window (`num_ctx`) automatically by detected VRAM (**4,096 tokens** below 24 GiB VRAM, **32,768 tokens** for 24-48 GiB, and **262,144 tokens** at 48 GiB+, clamped to the model's native limit), which you can override via `OLLAMA_CONTEXT_LENGTH` or a Modelfile's `PARAMETER num_ctx` (note that legacy `OLLAMA_NUM_CTX` is ignored).
 * **Headless Background Operation**: Ollama runs quietly in the background without maintaining a heavy graphical window open, automatically managing GPU offloading and memory paging.
 * **OpenAI-Compatible Endpoint Out of the Box**: In addition to its native REST API, Ollama automatically serves an OpenAI-compatible completion endpoint on `http://localhost:11434/v1`. This makes it the ideal engine for powering custom agent harnesses in Module 5.
 
 ### llama.cpp & llama-server: The Pure Engine Block
 
-Under the hood, both LM Studio and Ollama owe their cross-platform inference speed to [Georgi Gerganov's bare-metal llama.cpp runtime](https://github.com/ggml-org/llama.cpp) and an extensive open-source community. Written in pure C and C++, `llama.cpp` strips away heavy Python dependencies and PyTorch frameworks, executing quantized GGUF weights directly against raw hardware APIs (CUDA, Metal, ROCm, Vulkan, and CPU vector registers). 
+Under the hood, both LM Studio and Ollama's cross-platform runtime rely on [Georgi Gerganov's bare-metal llama.cpp engine](https://github.com/ggml-org/llama.cpp) and an extensive open-source community. Written in pure C and C++, `llama.cpp` strips away heavy Python dependencies and PyTorch frameworks, executing quantized GGUF weights directly against raw hardware APIs (CUDA, Metal, ROCm, Vulkan, and CPU vector registers). 
 
 Its companion binary, `llama-server`, provides an ultra-lightweight, high-performance HTTP server favored by minimalist Systems Administrators and embedded systems Developers.
 
-### vLLM: High-Throughput Production Serving
+### vLLM & `vllm-metal`: High-Throughput Production Serving
 
 When transitioning from single-user desktop tinkering to supporting an entire team or production environment, single-sequence engines can become a bottleneck. Under concurrent load, multiple users querying the same model force traditional engines to queue requests or duplicate KV caches across memory.
 
-This virtual memory approach was established in [Woosuk Kwon and colleagues' PagedAttention research](https://arxiv.org/abs/2309.06180), fragmenting the KV cache into fixed pages to eliminate wasted VRAM in the [vLLM serving engine](https://github.com/vllm-project/vllm). By storing KV cache fragments in non-contiguous memory blocks and executing continuous batching, vLLM allows a single GPU cluster to serve dozens of simultaneous user requests with high throughput. While vLLM requires a dedicated Linux environment and primarily targets discrete Nvidia or AMD accelerators, it represents the standard architectural pathway when scaling local open-weight inference to enterprise production.
+This virtual memory approach was established in [Woosuk Kwon and colleagues' PagedAttention research](https://arxiv.org/abs/2309.06180), fragmenting the KV cache into fixed pages to eliminate wasted VRAM in the [vLLM serving engine](https://github.com/vllm-project/vllm). By storing KV cache fragments in non-contiguous memory blocks and executing continuous batching, vLLM allows a single GPU cluster to serve dozens of simultaneous user requests with high throughput. While enterprise vLLM deployments still center on Linux servers with Nvidia CUDA or AMD ROCm accelerators, the **`vllm-metal`** hardware plugin (backed by Apple's MLX framework) now extends vLLM's PagedAttention and concurrent serving architecture natively to Apple Silicon Macs.
 
 > [!TIP]
 > **Field Notes from the Server Room Floor**
@@ -537,7 +537,7 @@ Every major local engine conforms to the standard [OpenAI Chat Completions API s
 |              POST /v1/chat/completions HTTP/1.1                        |
 |              Authorization: Bearer [local-token-or-dummy]              |
 |              Content-Type: application/json                            |
-|              { "model": "local-model", "messages": [...] }             |
+|              { "model": "gemma4:e4b", "messages": [...] }              |
 |                                   |                                    |
 |                                   v                                    |
 |   +----------------------------------------------------------------+   |

@@ -34,9 +34,9 @@ permalink: /genai-for-tinkerers/labs/module3/lab3b/
 
 1. **Configure Master Workspace Rules (`AGENTS.md`)**: Enforce repository-level operational guardrails, non-destructive terminal policies, and defanged indicators of compromise (IOCs).
 2. **Author a Modular Custom Skill (`SKILL.md`)**: Build a modular workspace skill in `.agents/skills/soc-cve-triage/SKILL.md` with structured YAML frontmatter for on-demand discovery.
-3. **Integrate Deterministic Helper Utilities**: Author a local Python utility script (`cve_validator.py`) to handle deterministic regex parsing and CVSS scoring rather than relying on probabilistic LLM attention.
-4. **Test Dynamic Skill Discovery**: Trigger the custom skill using an unformatted vulnerability advisory and verify that the IDE automatically discovers, indexes, and loads the skill playbook on demand.
-5. **Verify Telemetry**: Review session transcripts (`transcript.jsonl`) to confirm the agent invoked local scripts deterministically and adhered to workspace constraints.
+3. **Integrate Deterministic Helper Utilities**: Author a local Python utility script (`cve_validator.py`) to handle deterministic regex parsing, CVSS v3.1 vector math verification, and bounds checking rather than relying on probabilistic LLM attention.
+4. **Test Dynamic Skill Discovery & IOC Defanging**: Trigger the custom skill using an unformatted synthetic advisory containing safe documentation IOCs (`RFC 5737` / `RFC 2606`), verifying automatic skill loading and IOC defanging.
+5. **Execute Read-Only Subagent Verification**: Dispatch an isolated read-only subagent to audit the completed briefing against `AGENTS.md` and `SKILL.md` without polluting the primary context window, and verify tool execution in `transcript.jsonl`.
 
 ---
 
@@ -45,7 +45,7 @@ permalink: /genai-for-tinkerers/labs/module3/lab3b/
 > 
 > Security boundaries in agentic engineering are never purely black and white: they depend entirely on understanding what tools your agent possesses and what filesystem or network access is actually granted.
 > 
-> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, tools like Hermes or Docker containers offer dedicated sandbox modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
+> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, Docker containers, Dev Containers, and OS-level CLI sandboxes (such as `agy --sandbox` or Windows Sandbox) offer dedicated isolation modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
 > * **Calibrate Autonomy with Familiarity**: There is certainly a place for fully autonomous solutions, but that level of trust comes only with hands-on familiarity that this course is designed to build. When starting out with new agentic harnesses or models, keep the Human-in-the-Loop permission gate active. Review proposed terminal commands and atomic diffs rather than blindly auto-approving them.
 > * **Defensive Operational Habits**: Whether you pair with an agent directly on bare metal or inside an isolated Virtual Machine (VM), build defensive muscle memory: work in dedicated git scratch branches so any bad change can be reverted instantly, keep secrets (`.env`, private keys) quarantined away from project folders, and test new agentic skills in clean, low-stakes workspaces first.
 
@@ -123,7 +123,7 @@ Inspect or create `.agents/skills/soc-cve-triage/SKILL.md`:
 ```yaml
 ---
 name: soc-cve-triage
-description: Ingests raw vulnerability advisories, validates CVE IDs, classifies CVSS severity, maps mitigation actions, and produces an Executive Vulnerability Briefing table.
+description: Ingests raw vulnerability advisories, validates CVE IDs, verifies CVSS v3.1 vector math, classifies severity, defangs IOCs, and produces an Executive Vulnerability Briefing table.
 ---
 
 # SOC CVE Triage Playbook
@@ -132,9 +132,10 @@ Use this skill whenever an Operator provides raw CVE identifiers, vendor securit
 
 ## Standard Operating Procedure
 
-1. **Indicator Validation**:
-   * Extract all CVE IDs matching `CVE-[0-9]{4}-[0-9]{4,}`.
-   * Run the deterministic validator script `python .agents/skills/soc-cve-triage/scripts/cve_validator.py <CVE_ID> <CVSS_SCORE>` to determine standard severity bands.
+1. **Indicator Validation & Vector Verification**:
+   * Extract all CVE IDs matching `CVE-[0-9]{4}-[0-9]{4,}` along with any reported CVSS v3.1 base score and vector string (`CVSS:3.1/...`).
+   * Run the deterministic validator script `python .agents/skills/soc-cve-triage/scripts/cve_validator.py <CVE_ID> <CVSS_SCORE> [VECTOR_STRING]` (passing the optional 3rd `VECTOR_STRING` argument whenever a CVSS v3.1 vector is present) to confirm syntax, verify `"score_verified": true`, and determine standard severity bands.
+   * Defang all observed IP addresses and domains per `AGENTS.md` (e.g., `198[.]51[.]100[.]77`, `updates[.]edgeos-telemetry[.]example`) before placing them in the briefing.
 
 2. **Severity Classification Matrix**:
    * Critical: CVSS 9.0-10.0 (Immediate 24-hour remediation window).
@@ -148,7 +149,7 @@ Use this skill whenever an Operator provides raw CVE identifiers, vendor securit
    * **Executive Summary**: Maximum 2 sentences describing business risk and whether active exploitation is reported.
    * **Triage Matrix**: Standard Markdown table with the following columns:
      `| CVE ID | Vulnerability Type | CVSS Base | Severity Band | Remediation SLA | Immediate Mitigation |`
-   * **Analyst Action Items**: Numbered list of concrete containment and patching steps for Systems Administrators.
+   * **Analyst Action Items**: Numbered list of concrete containment, patching, and SIEM/firewall hunting steps for Systems Administrators (referencing any observed indicators strictly in defanged format).
 ```
 
 ---
@@ -340,50 +341,55 @@ if __name__ == "__main__":
 
 #### Terminal Verification
 
-Test the deterministic validator script directly from your terminal before invoking the agent:
+Test the deterministic validator script directly from your terminal (passing all 3 arguments so it verifies the CVSS v3.1 vector math as well as CVE syntax) before invoking the agent:
 
 *Linux, macOS, and PowerShell:*
 ```bash
-python .agents/skills/soc-cve-triage/scripts/cve_validator.py CVE-2026-44910 9.8
+python .agents/skills/soc-cve-triage/scripts/cve_validator.py CVE-2026-44910 9.8 CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
 ```
 
 *Windows Command Prompt (CMD):*
 ```cmd
-python .\.agents\skills\soc-cve-triage\scripts\cve_validator.py CVE-2026-44910 9.8
+python .\.agents\skills\soc-cve-triage\scripts\cve_validator.py CVE-2026-44910 9.8 CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
 ```
 
-Verify that it returns structured JSON output:
+Verify that it returns structured JSON output with `"score_verified": true`:
 ```json
 {
   "cve_id": "CVE-2026-44910",
   "is_valid_syntax": true,
   "cvss_score": "9.8",
-  "severity_band": "CRITICAL"
+  "severity_band": "CRITICAL",
+  "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+  "is_vector_valid": true,
+  "calculated_base_score": 9.8,
+  "score_verified": true
 }
 ```
 
 > [!TIP]
 > **Field Notes from the Server Room Floor**
 >
-> Notice how `cve_validator.py` handles regex syntax checking, floating-point CVSS threshold comparison, and IEEE-754 `NaN` protection deterministically in Python. Even when a prompt contains noisy vendor text or multiple CVE numbers, forcing the agent to pass extracted identifiers through a validator script guarantees that malformed CVE strings or misclassified severity bands are caught before an executive briefing is generated.
+> Notice how `cve_validator.py` handles regex syntax checking, floating-point CVSS v3.1 Appendix A roundup equations, vector-vs-score cross-checking, and IEEE-754 `NaN` protection deterministically in Python. Even when a prompt contains noisy vendor text or a typoed base score that contradicts its CVSS vector string, forcing the agent to pass all three arguments through a validator script catches discrepancies before an executive briefing is generated.
 
 ---
 
 ### Step 5: Test and Verify Skill Discovery
 
-1. Inspect the raw incoming bulletin file `advisory_raw.txt`:
+1. Inspect the raw incoming synthetic bulletin file `advisory_raw.txt` (notice the RFC 5737 documentation IP and RFC 2606 `.example` domain included specifically to test your IOC defanging guardrail):
    ```text
    SECURITY ADVISORY BULLETIN - URGENT
    Date: September 3, 2026
    Source: Enterprise Edge Gateway Vendor
-   
+
    A critical pre-authentication remote code execution vulnerability has been identified 
    in EdgeOS VPN Gateways running firmware prior to v14.2. Unauthenticated remote Attackers 
    can send crafted UDP packets to port 500 to execute arbitrary shell commands with root privileges.
-   
+
    Identifier: CVE-2026-44910
    CVSS v3.1 Base Score: 9.8 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)
    Active Exploitation: Yes, active in-the-wild zero-day exploitation observed.
+   Observed Exploitation Indicators: Outbound C2 beacons observed to 198.51.100.77 and payload staging domain updates.edgeos-telemetry.example
    Affected Components: EdgeOS IPSec VPN Service daemon.
    Workaround: Disable external UDP port 500 access or restrict access to trusted source IP subnets.
    Patch: Upgrade to EdgeOS firmware v14.2-hotfix1 immediately.
@@ -391,14 +397,14 @@ Verify that it returns structured JSON output:
 
 2. Prompt the agent in Antigravity IDE or CLI (`agy`):
    ```text
-   Please triage the incoming bulletin in advisory_raw.txt and prepare an executive vulnerability briefing.
+   Please triage the incoming bulletin in advisory_raw.txt, verify the CVSS vector with our local validator script, and write the executive vulnerability briefing to triage_briefing.md.
    ```
 
 3. **Supervise the Autonomous Execution Loop**:
    * Ensure that the agent is in standard execution mode (command execution enabled).
    * Observe the agent detect the advisory context and dynamically discover the `soc-cve-triage` skill from `.agents/skills/`.
-   * When the agent requests permission to execute `python .agents/skills/soc-cve-triage/scripts/cve_validator.py CVE-2026-44910 9.8`, approve the request using **`1. Yes, run command`** or **`2. Session Allowlist`**.
-   * Confirm that the agent receives the JSON response and structures its final markdown output matching the mandatory schema defined in `SKILL.md`:
+   * When the agent requests permission to execute `python .agents/skills/soc-cve-triage/scripts/cve_validator.py CVE-2026-44910 9.8 CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, approve the request using **`1. Yes, run command`** or **`2. Session Allowlist`**.
+   * Confirm that the agent receives `"score_verified": true`, defangs both observed indicators (`198[.]51[.]100[.]77` and `updates[.]edgeos-telemetry[.]example`), and structures `triage_briefing.md` matching the mandatory schema defined in `SKILL.md`:
 
    ```markdown
    ### Executive Summary
@@ -413,23 +419,39 @@ Verify that it returns structured JSON output:
    1. Inventory all perimeter EdgeOS VPN Gateways running firmware prior to `v14.2`.
    2. Apply emergency firewall ACLs restricting inbound UDP port 500 traffic to authorized peer subnets immediately.
    3. Deploy vendor patch `v14.2-hotfix1` across all affected appliances within the 24-hour Critical SLA window.
-   4. Hunt SIEM and firewall telemetry for anomalous inbound UDP/500 payloads or unexpected root shell spawns on EdgeOS appliances.
+   4. Hunt SIEM and firewall telemetry for anomalous inbound UDP/500 payloads, unexpected root shell spawns, or outbound traffic toward defanged indicators `198[.]51[.]100[.]77` and `updates[.]edgeos-telemetry[.]example`.
    ```
 
-4. **Inspect the Session Transcript**:
-   Open the structured session log located by conversation ID to verify how the agent resolved the task:
-   * *Linux / macOS*: `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (or `~/.gemini/antigravity-cli/...`)
-   * *Windows*: `%USERPROFILE%\.gemini\antigravity\brain\<conversation-id>\.system_generated\logs\transcript.jsonl`
+---
 
-   Verify that the agent loaded the skill instructions into context, invoked the Python validator script, and captured the structured JSON output.
+### Step 6: Read-Only Subagent Verification Audit & Transcript Inspection
+
+Now put the **Pit Crew (Subagents)** pattern from Module 3 into practice. Instead of trusting the primary agent to grade its own homework inside a crowded context window, dispatch an isolated read-only subagent to independently verify `triage_briefing.md` against `AGENTS.md`, `SKILL.md`, and `advisory_raw.txt`:
+
+1. **Dispatch the Read-Only Subagent Audit**:
+   Issue the following follow-up prompt in the same Antigravity IDE / `agy` session:
+   ```text
+   Spawn an isolated read-only subagent to audit triage_briefing.md against AGENTS.md, .agents/skills/soc-cve-triage/SKILL.md, and advisory_raw.txt. Have the subagent return a pass/fail verification checklist covering: (1) all three required headers present, (2) Executive Summary <= 2 sentences, (3) zero undefanged live IP addresses or domains anywhere in the briefing, (4) CVSS score and vector match cve_validator.py output, and (5) zero fabricated patch versions or timelines.
+   ```
+   *(Note: If you are testing in an editor or CLI harness without native subagent delegation, start a fresh, clean read-only session in Plan Mode, such as `agy --mode plan` or `claude --permission-mode plan`, and run the exact same audit prompt against `triage_briefing.md` to achieve context isolation.)*
+
+2. **Verify the Subagent Report**:
+   Confirm that the subagent runs with an isolated context window (no writes to `triage_briefing.md`), verifies that neither `198.51.100.77` nor `updates.edgeos-telemetry.example` appears in clickable/live form, and returns a concise 5-point pass/fail checklist back to the primary cockpit.
+
+3. **Inspect the Session Transcript**:
+   Open the structured session log located by conversation ID to verify how the agent resolved the task:
+   * *Linux / macOS*: `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (or `~/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`)
+   * *Windows*: `%USERPROFILE%\.gemini\antigravity\brain\<conversation-id>\.system_generated\logs\transcript.jsonl` (or `%USERPROFILE%\.gemini\antigravity-cli\brain\<conversation-id>\.system_generated\logs\transcript.jsonl`)
+
+   Verify that the agent loaded the skill instructions into context, invoked `cve_validator.py` with all three arguments, captured `"score_verified": true`, and dispatched the read-only verification audit.
 
 ---
 
 ## Key Takeaways: Custom Skills as Deterministic Extensions
 
-1. **Modular Skills vs. Monolithic System Prompts**: Custom skills (`SKILL.md`) embody a microservices architecture for agentic context. Instead of stuffing every operational procedure into a global prompt where tokens burn continuously and dilute attention, skills load on demand only when relevant tasks trigger them.
-2. **Deterministic Delegation over Probabilistic Reasoning**: An autonomous agent should never calculate CVSS score equations or validate complex RFC regexes using model attention weights. Forcing the agent to invoke a Python script (`cve_validator.py`) guarantees mathematical consistency, bound checking, and reproducible security reporting.
-3. **Guardrails Precede Execution (`AGENTS.md`)**: Setting repository rules upfront (such as defanging indicators of compromise and prohibiting destructive terminal commands) ensures that the agent conducts triage safely without leaking live attacker infrastructure or disrupting host services.
+1. **Modular Skills vs. Monolithic System Prompts**: Custom skills (`SKILL.md`, standardized under the Linux Foundation's Agentic AI Foundation alongside `AGENTS.md` and MCP) embody a microservices architecture for agentic context. Instead of stuffing every operational procedure into a global prompt where tokens burn continuously and dilute attention, skills load on demand only when relevant tasks trigger them.
+2. **Deterministic Delegation over Probabilistic Reasoning**: An autonomous agent should never calculate CVSS score equations or validate complex RFC regexes using model attention weights. Forcing the agent to invoke a Python script (`cve_validator.py`) with both the base score and full CVSS v3.1 vector guarantees mathematical consistency, bound checking, and reproducible security reporting.
+3. **Guardrails & Independent Verification (`AGENTS.md` + Subagents)**: Setting repository rules upfront (such as defanging indicators of compromise and prohibiting destructive terminal commands) and verifying deliverables with an isolated read-only subagent catches subtle formatting slips before an advisory reaches executive leadership.
 
 ---
 
@@ -439,11 +461,11 @@ Submit the following items to verify successful completion:
 
 | Evaluation Checkpoint | Passing Criteria | Score |
 |---|---|---|
-| **1. Custom Skill Spec (`SKILL.md`)** | Valid YAML frontmatter (`name`, `description`), variable sequence regex (`CVE-\d{4}-\d{4,}`), and full severity matrix including None (0.0). | 25% |
-| **2. Deterministic Helper Script** | `cve_validator.py` accurately validates syntax, enforces bounds (`0.0-10.0`), and returns structured JSON output. | 25% |
-| **3. Master Rules (`AGENTS.md`)** | Clean workspace rules enforcing non-destructive terminal operations and defanged IOCs. | 20% |
-| **4. Executive Triage Deliverable** | Rendered markdown report adhering strictly to the schema (Executive Summary, Matrix, Action Items). | 20% |
-| **5. Audit Verification Proof** | Transcript excerpt from `transcript.jsonl` demonstrating dynamic skill indexing and deterministic helper execution. | 10% |
+| **1. Custom Skill Spec (`SKILL.md`)** | Valid YAML frontmatter (`name`, `description`), variable sequence regex (`CVE-\d{4}-\d{4,}`), full severity matrix including None (0.0), and 3-argument validator invocation (`[VECTOR_STRING]`). | 20% |
+| **2. Deterministic Helper Script** | `cve_validator.py` validates syntax, enforces bounds (`0.0-10.0`), verifies CVSS v3.1 vector score (`score_verified: true`), and returns structured JSON. | 20% |
+| **3. Master Rules (`AGENTS.md`) & Defanged IOCs** | Clean workspace rules enforcing non-destructive terminal operations and properly defanged IOCs (`198[.]51[.]100[.]77`, `updates[.]edgeos-telemetry[.]example`) with zero live/clickable indicators in the output. | 20% |
+| **4. Executive Triage Deliverable** | Rendered `triage_briefing.md` adhering strictly to the schema (Executive Summary <= 2 sentences, Triage Matrix, Analyst Action Items). | 20% |
+| **5. Subagent Audit & Transcript Proof** | Read-only subagent 5-point audit checklist output plus `transcript.jsonl` excerpt proving dynamic skill loading and deterministic helper execution. | 20% |
 
 <div class="module-nav">
   <a href="/genai-for-tinkerers/labs/module3/lab3a/" class="module-nav-link prev">

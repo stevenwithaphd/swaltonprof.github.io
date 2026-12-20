@@ -121,22 +121,27 @@ Ollama provides a clean, Docker-like syntax for managing model weights on your l
 
 ### Step 1: Pulling a Model
 Select a model tailored to your hardware profile, choosing from current 2026 open-weight releases alongside lightweight classics:
-* **For 4GB-8GB VRAM or CPU Laptops (Recommended Lab Baseline)**: Pull a compact 2B to 4B model such as Google DeepMind's `gemma4:e4b`, `gemma4:e2b`, Alibaba Cloud's `qwen3:4b`, or [the lightweight Gemma 2 model card in the Ollama library](https://ollama.com/library/gemma2):
+* **For 4GB-6GB VRAM or CPU Laptops (Ultra-Light Baseline)**: Pull a compact sub-4GB model such as Google DeepMind's `gemma4:e2b` (~3.1GB-3.5GB), Alibaba Cloud's `qwen3:4b`, or [the lightweight Gemma 2 model card in the Ollama library](https://ollama.com/library/gemma2):
+  ```bash
+  ollama pull gemma4:e2b
+  # Alternatives: ollama pull qwen3:4b / ollama pull gemma2:2b
+  ```
+* **For 8GB-12GB VRAM or 16GB Unified Memory (Recommended Lab Baseline)**: Pull `gemma4:e4b` (~5.5GB-6.33GB including Per-Layer Embeddings and multimodal encoders; keep context at 4K-8K on 8GB discrete desktop cards to leave KV-cache headroom) or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
   ```bash
   ollama pull gemma4:e4b
-  # Or for ultra-minimal hardware: ollama pull gemma4:e2b / ollama pull gemma2:2b
+  # Or coding specialist (~4.7GB): ollama pull qwen2.5-coder:7b
   ```
-* **For 12GB-16GB VRAM**: Pull a mid-sized 7B to 12B powerplant such as `gemma4:12b` or [the Qwen 2.5 Coder card in the Ollama library](https://ollama.com/library/qwen2.5-coder):
+* **For 16GB VRAM**: Pull a mid-sized dense powerplant such as `gemma4:12b` (~8GB-9GB):
   ```bash
-  ollama pull qwen2.5-coder:7b
-  # Or 2026 release: ollama pull gemma4:12b
+  ollama pull gemma4:12b
   ```
-* **For 24GB+ VRAM or 64GB-128GB Unified Memory (AMD Strix Halo / Nvidia DGX Spark / Apple Silicon)**: Pull a high-capacity dense or Mixture-of-Experts model such as `gemma4:26b` (MoE), `qwen3.8:27b` (dense 27B), or on 64GB-128GB+ unified memory, `qwen3-coder-next` (~80B MoE, ~45-48GB in `Q4_K_M`) and on 128GB+ unified memory, `qwen3.8-flash-next` (~120GB in `Q4_K_M`):
+* **For 24GB-32GB+ VRAM (RTX 3090/4090/5090) or 32GB-128GB Unified Memory (AMD Strix Halo / Nvidia DGX Spark / Apple Silicon)**: Pull a high-capacity dense or Mixture-of-Experts model such as `gemma4:26b` (~16GB-17GB MoE), `qwen3.8:27b` (~17GB-18GB dense 27B), or on 64GB-128GB+ unified memory, `qwen3-coder-next` (80B MoE, ~46GB-48GB in `Q4_K_M`):
   ```bash
   ollama pull gemma4:26b
   # Or dense 27B: ollama pull qwen3.8:27b
   # Or on 64GB-128GB+ unified memory: ollama pull qwen3-coder-next
   ```
+* **For 192GB+ Unified Memory (Apple Silicon Ultra 192GB-512GB / AMD Gorgon Halo 192GB) or Multi-Node**: Massive sparse flagships like `qwen3.8-flash-next` (~120GB in `Q4_K_M`) require 192GB+ unified pools to run comfortably alongside KV cache and OS headroom (recall how it triggered LM Studio's red `✕ Likely too large` guardrail on a 128GB workstation in Lab 4A!).
 
 Observe the progress bar as Ollama streams the quantized GGUF layers directly to your disk cache.
 
@@ -178,8 +183,8 @@ ollama ps
 ![Ollama PS Active GPU Memory Residency](/genai-for-tinkerers/images/ollama_ps_gemma4_26b.webp){: style="display: block; width: 100%; max-width: 650px; margin: 1.25rem auto 1.5rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.15);" }
 
 Analyze the returned columns:
-* **PROCESSOR (`100% GPU`)**: Indicates the execution target (e.g., `100% GPU`, `85%/15% CPU/GPU`, or `100% CPU`). Remember that if background desktop tasks (4K display compositing, animated wallpapers like Wallpaper Engine, or sprawling browser windows) crowd your discrete GPU VRAM, Ollama will automatically spill excess transformer layers onto system RAM (`CPU/GPU` split). On unified memory architectures like AMD Strix Halo or the Nvidia DGX Spark (128GB unified RAM over a 256-bit bus at roughly 256 to 273 GB/s), `ollama ps` reports unified memory allocation where large models (`gemma4:26b` at `17 GB` with a `131072` context window) run at `100% GPU` on the `llamacpp` runner without PCIe spillover penalties.
-* **SIZE / CONTEXT / UNTIL**: Displays how much memory is allocated (`17 GB`), the active context window (`131072` tokens), and the remaining idle countdown (`4 minutes from now`) before the model unloads from RAM/VRAM.
+* **PROCESSOR (`100% GPU`)**: Indicates the execution target (e.g., `100% GPU`, `85%/15% CPU/GPU`, or `100% CPU`). Remember that modern Ollama operates as a **multi-engine runtime**: routing supported architectures on Apple Silicon natively to Apple's **MLX** backend while using `llama.cpp` across Windows, Linux, CUDA, ROCm, Vulkan, and fallback architectures. If background desktop tasks (4K display compositing, animated wallpapers like Wallpaper Engine, or sprawling browser windows) crowd your discrete GPU VRAM, Ollama automatically spills excess transformer layers onto system RAM (`CPU/GPU` split). On unified memory architectures like AMD Strix Halo or the Nvidia DGX Spark (128GB unified RAM over a 256-bit bus at roughly 256 to 273 GB/s), `ollama ps` reports unified memory allocation where large models (`gemma4:26b` at `17 GB`) run at `100% GPU` without PCIe spillover penalties.
+* **SIZE / CONTEXT / UNTIL**: Displays how much memory is allocated (`17 GB`), the active context window (`131072` tokens), and the remaining idle countdown (`4 minutes from now`) before the model unloads from RAM/VRAM. Notice why `CONTEXT` scales automatically across machines: Ollama uses **VRAM-tiered default context lengths** (`4,096` tokens below 24 GiB VRAM, `32,768` for 24-48 GiB, and `262,144` at 48 GiB+, clamped to the model's native limit). You can override the server default with the `OLLAMA_CONTEXT_LENGTH` environment variable or a Modelfile's `PARAMETER num_ctx` (note that the legacy `OLLAMA_NUM_CTX` environment variable is ignored by Ollama).
 
 ---
 
@@ -421,7 +426,7 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
                 sys.stdout.flush()
             print("\n-----------------------------\n")
 
-            end_time = time.perf_counter()
+            total_stream_time = time.perf_counter() - start_time
             decode_time = (last_token_time - first_token_time) if (first_token_time is not None and last_token_time is not None) else 0.0
 
             if first_token_time is None:
@@ -429,6 +434,7 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
             else:
                 ttft = first_token_time - start_time
                 print(f"[+] Time to First Token (TTFT) : {ttft:.3f} seconds (Prefill Latency)")
+            print(f"[+] Total Streaming Duration   : {total_stream_time:.2f} seconds (end-to-end)")
             print(f"[+] Active Decode Duration     : {decode_time:.2f} seconds")
             print(f"[+] Chunks Received            : {token_count}")
             if token_count < 2:
@@ -503,9 +509,9 @@ if __name__ == "__main__":
    In non-streaming execution, the endpoint returns an exact token count in `response.usage.completion_tokens`, allowing us to calculate true `tokens/second`. In streaming mode over Server-Sent Events (SSE), the client receives incremental textual deltas (`chunk.choices[0].delta.content`). While Ollama's runtime frequently packages individual Byte-Pair Encoding tokens into discrete SSE chunks for standard English prose, an SSE delta is an HTTP streaming chunk rather than a guaranteed 1:1 BPE token boundary. For that reason, `local_api_test.py` transparently records `chunks/second` during streaming runs to maintain rigorous operational precision.
 
 3. **Compare Against LM Studio (Optional Cross-Engine Test)**:
-   If your LM Studio server from Lab 4A is running on port 1234, you can benchmark it with the exact same script:
+   If your LM Studio server from Lab 4A is running on port 1234, you can benchmark it with the exact same script by passing the model identifier loaded in LM Studio (such as `google/gemma-4-e4b`):
    ```bash
-   python local_api_test.py --endpoint http://localhost:1234/v1 --model local-model --stream
+   python local_api_test.py --endpoint http://localhost:1234/v1 --model google/gemma-4-e4b --stream
    ```
    Notice that because both engines speak the identical OpenAI REST dialect, the client code requires zero modification.
 

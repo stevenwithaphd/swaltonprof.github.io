@@ -9,7 +9,7 @@ can send crafted UDP packets to port 500 to execute arbitrary shell commands wit
 Identifier: CVE-2026-44910
 CVSS v3.1 Base Score: 9.8 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)
 Active Exploitation: Yes, active in-the-wild zero-day exploitation observed.
+Observed Exploitation Indicators: Outbound C2 beacons observed to 198.51.100.77 and payload staging domain updates.edgeos-telemetry.example
 Affected Components: EdgeOS IPSec VPN Service daemon.
 Workaround: Disable external UDP port 500 access or restrict access to trusted source IP subnets.
 Patch: Upgrade to EdgeOS firmware v14.2-hotfix1 immediately.
-

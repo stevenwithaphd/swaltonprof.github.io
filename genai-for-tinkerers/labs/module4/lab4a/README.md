@@ -113,18 +113,19 @@ Notice the capability badges displayed directly on the `Gemma 4 E4B` (`google/ge
 
 ### Step 2: Interpreting Quantization & Memory Fit Guardrails
 When you expand the **Download Options** dropdown on any model card, LM Studio evaluates each GGUF quantization file (`Q4_K_M`, `Q6_K`, `Q8_0`) against your detected hardware and active guardrail threshold:
-* **Standard 4-Bit Quantization (`Q4_K_M`)**: Shrinks model weights by roughly 70% compared to 16-bit half-precision (`FP16`/`BF16`) baselines (and even further versus 32-bit weights), trading a modest amount of precision (typically evaluated using perplexity and KL divergence rather than a single universal accuracy percentage) for major memory savings. The underlying `Q4_K` super-block format stores 4.5 bits per weight in [Hugging Face's guide to GGUF quantization](https://huggingface.co/docs/hub/gguf), while the mixed-precision `Q4_K_M` recipe documented in [the llama.cpp quantization README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) averages roughly 4.9 bits per weight on Llama 3.1 8B (4.58 GiB / 4.9 GB). Compact models like `Gemma 4 E4B` (`~6.33 GB` including multimodal projection weights) fit comfortably inside 8GB+ GPUs and unified memory laptops with full GPU offload.
+* **Standard 4-Bit Quantization (`Q4_K_M`)**: Shrinks model weights by roughly 70% compared to 16-bit half-precision (`FP16`/`BF16`) baselines (and even further versus 32-bit weights), trading a modest amount of precision (typically evaluated using perplexity and KL divergence rather than a single universal accuracy percentage) for major memory savings. The underlying `Q4_K` super-block format stores 4.5 bits per weight in [Hugging Face's guide to GGUF quantization](https://huggingface.co/docs/hub/gguf), while the mixed-precision `Q4_K_M` recipe documented in [the llama.cpp quantization README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) averages roughly 4.9 bits per weight on Llama 3.1 8B (4.58 GiB / 4.9 GB). Notice that `Gemma 4 E4B` carries ~7.9B stored weights (including Per-Layer Embeddings and multimodal vision/audio encoders), putting its `Q4_K_M` footprint around **`~5.5 GB to 6.33 GB`**: it runs comfortably on **12GB+ discrete GPUs or 16GB+ unified-memory laptops**, while on an **8GB discrete desktop card** you will want to keep context modest (4K-8K) and close VRAM-heavy desktop apps to avoid spilling into system RAM.
 * **Testing the Guardrail Limits ("Likely too large")**: To see LM Studio's hardware protection guardrails in action, search for a massive frontier-scale Mixture-of-Experts repository such as **`lmstudio-community/Qwen3.8-Flash-Next-GGUF`** and open its quantization dropdown:
 
 ![LM Studio Qwen3.8-Flash-Next Likely Too Large Guardrail Warning](/genai-for-tinkerers/images/lmstudio_qwen38_flash_next_too_large.webp){: style="display: block; width: 100%; max-width: 650px; margin: 1.25rem auto 1.5rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.15);" }
 
-Observe how even on a workstation with a 96GB VRAM allocation, the `Qwen3.8-Flash-Next` quantizations (`120.06 GB` in `Q4_K_M`, `168.55 GB` in `Q6_K`, and `189.13 GB` in `Q8_0`) exceed the available GPU memory envelope and are flagged with a bright red **`✕ Likely too large`** badge! This visual guardrail prevents you from accidentally pulling and loading a model that would immediately thrash your swap file or lock up your operating system.
+Observe how even on a 128GB unified-memory workstation with a 96GB VRAM allocation, the `Qwen3.8-Flash-Next` quantizations (`120.06 GB` in `Q4_K_M`, `168.55 GB` in `Q6_K`, and `189.13 GB` in `Q8_0`) exceed the available GPU memory envelope (requiring 192GB+ unified memory like Apple Silicon Ultra or AMD Gorgon Halo, or lower-bit quantization) and are flagged with a bright red **`✕ Likely too large`** badge! This visual guardrail prevents you from accidentally pulling and loading a model that would immediately thrash your swap file or lock up your operating system.
 
 ### Step 3: Downloading Your Model
 1. Select a model that fits comfortably within your machine's memory budget (for our standard walkthrough, we use **`google/gemma-4-e4b`**):
-   * **For 4GB-8GB VRAM or CPU-only laptops**: Use a 2B to 4B model (such as `Gemma 4 E4B`, `Gemma 4 E2B`, or `Qwen3 VL 4B`).
-   * **For 12GB-16GB VRAM**: Use a 7B to 12B model (such as `Qwen2.5-Coder-7B` or `Gemma 4 12B`).
-   * **For 24GB+ VRAM or 64GB-128GB Unified Memory (Strix Halo / DGX Spark / Apple Silicon)**: Test a larger reasoning or Mixture-of-Experts model (such as `Gemma 4 26B A4B` or `Qwen3.8-27B`).
+   * **For 4GB-6GB VRAM or CPU-only laptops**: Use a sub-4GB model such as `google/gemma-4-e2b` (~3.1GB-3.5GB), `qwen/qwen3-4b`, or `llama-3.2-3b`.
+   * **For 8GB-12GB VRAM or 16GB Unified Memory**: Use `google/gemma-4-e4b` (~5.5GB-6.33GB including PLE/multimodal weights; keep context at 4K-8K on 8GB desktop GPUs) or `Qwen2.5-Coder-7B` (~4.7GB).
+   * **For 16GB VRAM**: Step up to `Gemma 4 12B` (~8GB-9GB) or `Qwen2.5-Coder-14B` (~9GB).
+   * **For 24GB-32GB+ VRAM (RTX 3090/4090/5090) or 32GB-128GB Unified Memory (Strix Halo / DGX Spark / Apple Silicon)**: Test a larger reasoning or Mixture-of-Experts model such as `Gemma 4 26B A4B` (~16GB-17GB MoE), `Qwen3.8-27B` (~17GB-18GB dense), or Meta's 30B `Muse Glimmer 1.5`.
 2. If you have not already downloaded `google/gemma-4-e4b` during first-launch setup, click **Download** and wait for the weights, packaged using the binary [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) maintained by the ggml and llama.cpp projects, to finish saving to disk.
 
 ---
@@ -193,6 +194,10 @@ With the local REST server running, we verify connectivity using both a raw comm
 
 Open a new terminal window on your machine and execute a test request.
 
+> [!NOTE]
+> **LM Studio 0.4+ Model Identifier Tip (Why We Pass Explicit IDs Instead of `"local-model"`)**
+> With Just-in-Time (JIT) loading enabled by default in LM Studio 0.4+, `/v1/models` exposes all downloaded models in your library (including embedding models and un-loaded weights), and requests work most reliably when you pass the exact loaded model ID (such as `"google/gemma-4-e4b"`, which you can confirm with `curl http://127.0.0.1:1234/v1/models`) rather than the legacy `"local-model"` placeholder. Replace `"google/gemma-4-e4b"` below with whichever model ID you loaded in Part 3.
+
 #### Option A: Windows PowerShell (`Invoke-RestMethod`)
 On Windows workstations, dispatch the query using [PowerShell's `Invoke-RestMethod` cmdlet](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod) to format and parse the JSON payload:
 ```powershell
@@ -201,7 +206,7 @@ $headers = @{
 }
 
 $body = @{
-    model = "local-model"
+    model = "google/gemma-4-e4b"
     messages = @(
         @{ role = "system"; content = "You are a concise network triage assistant." },
         @{ role = "user"; content = "In one sentence, explain what an ARP broadcast is." }
@@ -221,7 +226,7 @@ In Unix-like environments, dispatch a raw HTTP POST request using [the curl util
 curl http://127.0.0.1:1234/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "local-model",
+    "model": "google/gemma-4-e4b",
     "messages": [
       {"role": "system", "content": "You are a concise network triage assistant."},
       {"role": "user", "content": "In one sentence, explain what an ARP broadcast is."}
@@ -241,17 +246,23 @@ Now verify the connection programmatically using the official [OpenAI Python SDK
    pip install -r requirements.txt
    ```
 
-2. Inspect `test_lmstudio.py`:
+2. Inspect `test_lmstudio.py` (notice how `discover_target_model()` checks LM Studio's native `/api/v0/models` endpoint first to target an actively loaded chat LLM, skips embedding models when falling back to `/v1/models`, and accepts `--model <id>` for explicit JIT pinning):
 
 ```python
 """
 test_lmstudio.py
 Verifies connectivity and chat completions against a local LM Studio REST server.
-Compatible with the standard openai-python SDK.
+Compatible with the standard openai-python SDK and LM Studio 0.4+ JIT loading.
 """
 
+from __future__ import annotations
+
+import argparse
+import json
 import sys
 import time
+import urllib.parse
+import urllib.request
 
 try:
     from openai import OpenAI
@@ -260,25 +271,101 @@ except ImportError:
     sys.exit(1)
 
 
+def is_embedding_model(model_id: str, model_type: str | None = None) -> bool:
+    """Return True if a model appears to be an embedding model rather than an LLM."""
+    if model_type and "embed" in model_type.lower():
+        return True
+    return "embed" in model_id.lower()
+
+
+def fetch_loaded_llm_from_v0(base_url: str, timeout: float = 3.0) -> str | None:
+    """
+    Query LM Studio's native /api/v0/models endpoint to find an actively loaded LLM.
+    Avoids accidentally picking an embedding model or JIT-loading a huge un-loaded
+    model from /v1/models under LM Studio 0.4+.
+    """
+    parsed = urllib.parse.urlsplit(base_url.rstrip("/"))
+    path = parsed.path.rstrip("/")
+    if path.endswith("/v1"):
+        path = path[:-3]
+    v0_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, f"{path}/api/v0/models", "", ""))
+
+    try:
+        req = urllib.request.Request(v0_url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+    items = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        return None
+
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        model_id = item.get("id")
+        state = str(item.get("state", "")).lower()
+        model_type = str(item.get("type", ""))
+        if isinstance(model_id, str) and model_id.strip() and state == "loaded":
+            if not is_embedding_model(model_id, model_type):
+                return model_id.strip()
+    return None
+
+
+def discover_target_model(base_url: str, client: OpenAI, explicit_model: str | None = None) -> str | None:
+    """Select an explicit model, an actively loaded LLM, or a safe /v1/models fallback."""
+    if explicit_model and explicit_model.strip():
+        return explicit_model.strip()
+
+    loaded_id = fetch_loaded_llm_from_v0(base_url)
+    if loaded_id:
+        print(f"[+] Detected actively loaded LLM via /api/v0/models: {loaded_id}")
+        return loaded_id
+
+    models = client.models.list()
+    raw_ids = [m.id for m in (models.data or []) if isinstance(getattr(m, "id", None), str) and m.id.strip()]
+    llm_ids = [mid for mid in raw_ids if not is_embedding_model(mid)]
+
+    if not llm_ids:
+        return None
+
+    if len(llm_ids) > 1:
+        print(f"[*] Multiple models reported by /v1/models (JIT catalog): {', '.join(llm_ids[:5])}")
+        print("[*] Tip: pass --model <model-id> to pin a specific model explicitly.")
+    return llm_ids[0]
+
+
 def main():
-    # LM Studio default endpoint: http://127.0.0.1:1234/v1
-    base_url = "http://127.0.0.1:1234/v1"
+    parser = argparse.ArgumentParser(description="Verify connectivity to a local LM Studio REST server.")
+    parser.add_argument(
+        "--endpoint",
+        default="http://127.0.0.1:1234/v1",
+        help="Base URL of the local LM Studio REST server (default: http://127.0.0.1:1234/v1)"
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Explicit model ID to query (recommended under LM Studio 0.4+ JIT mode, e.g. google/gemma-4-e4b)"
+    )
+    args = parser.parse_args()
+
     # Local servers do not enforce API keys, but the SDK requires a non-empty string
     api_key = "lm-studio"
 
-    print(f"[*] Initializing connection to local LM Studio endpoint: {base_url}")
-    client = OpenAI(base_url=base_url, api_key=api_key)
+    print(f"[*] Initializing connection to local LM Studio endpoint: {args.endpoint}")
+    client = OpenAI(base_url=args.endpoint, api_key=api_key)
 
     try:
-        # Step 1: Query loaded models
-        print("[*] Fetching available loaded models...")
-        models = client.models.list()
-        if not models.data:
-            print("[WARN] No active model loaded in LM Studio. Please load a model in the UI.")
-            return
+        # Step 1: Resolve active or explicitly requested LLM
+        print("[*] Resolving target LLM...")
+        active_model = discover_target_model(args.endpoint, client, args.model)
+        if not active_model:
+            print("[WARN] No chat LLM found in LM Studio (only empty or embedding entries detected).")
+            print("[TIP] Load a chat model in LM Studio or pass --model <model-id>.")
+            sys.exit(1)
 
-        active_model = models.data[0].id
-        print(f"[+] Connected successfully! Active model: {active_model}")
+        print(f"[+] Connected successfully! Target model: {active_model}")
 
         # Step 2: Execute test chat completion
         prompt = "Explain in two sentences why memory bandwidth governs LLM generation speed."
@@ -335,9 +422,11 @@ if __name__ == "__main__":
 ```
 
 {:start="3"}
-3. Run the script from your terminal:
+3. Run the script from your terminal (either auto-detecting the loaded LLM or explicitly pinning `--model google/gemma-4-e4b`):
    ```bash
    python test_lmstudio.py
+   # Or pin a specific model explicitly under LM Studio 0.4+ JIT mode:
+   python test_lmstudio.py --model google/gemma-4-e4b
    ```
 
    ![LM Studio Python Smoke Test and Live Server Logs](/genai-for-tinkerers/images/lmstudio_smoke_test_and_server_logs.webp){: style="display: block; width: 100%; max-width: 650px; margin: 1.25rem auto 1.5rem auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 170, 0.15);" }

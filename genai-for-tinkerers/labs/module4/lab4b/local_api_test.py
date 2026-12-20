@@ -144,7 +144,7 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
                 sys.stdout.flush()
             print("\n-----------------------------\n")
 
-            end_time = time.perf_counter()
+            total_stream_time = time.perf_counter() - start_time
             decode_time = (last_token_time - first_token_time) if (first_token_time is not None and last_token_time is not None) else 0.0
 
             if first_token_time is None:
@@ -152,6 +152,7 @@ def run_benchmark(base_url: str, model_name: str, stream: bool = False):
             else:
                 ttft = first_token_time - start_time
                 print(f"[+] Time to First Token (TTFT) : {ttft:.3f} seconds (Prefill Latency)")
+            print(f"[+] Total Streaming Duration   : {total_stream_time:.2f} seconds (end-to-end)")
             print(f"[+] Active Decode Duration     : {decode_time:.2f} seconds")
             print(f"[+] Chunks Received            : {token_count}")
             if token_count < 2:

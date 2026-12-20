@@ -33,12 +33,12 @@ Strip away the vendor hype: understand probabilistic token prediction, context b
 <div class="card" markdown="1">
 
 <span class="badge badge-teal">Clean Fuel & Cruise Control</span>
-<span class="badge badge-purple">NotebookLM & YAML Gems</span>
+<span class="badge badge-purple">Gemini Notebook & YAML Gems</span>
 <span class="badge badge-amber">Hands-On Lab</span>
 
-### [Module 2: Grounded GenAI Usage: NotebookLM & Gems](/genai-for-tinkerers/Module2.html)
+### [Module 2: Grounded GenAI Usage: Gemini Notebook & Gems](/genai-for-tinkerers/Module2.html)
 
-Moving from unconstrained open-web interaction to more targeted interactions and outcomes. Build structured YAML system instructions with Gemini Gem Building and see how RAG and GenAI can truly help to expedite data processing and learning.
+Moving from unconstrained open-web interaction to more targeted interactions and outcomes. Ground queries in Google Gemini Notebook (formerly NotebookLM), build structured YAML system instructions with Gemini Gem Building, and see how RAG and GenAI can expedite data processing and learning.
 
 </div>
 

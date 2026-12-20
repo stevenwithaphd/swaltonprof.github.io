@@ -63,7 +63,7 @@ You will use Antigravity IDE's **Planning Mode** to audit the codebase, author a
 > 
 > Security boundaries in agentic engineering are never purely black and white: they depend entirely on understanding what tools your agent possesses and what filesystem or network access is actually granted.
 > 
-> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, tools like Hermes or Docker containers offer dedicated sandbox modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
+> * **Know Your Access Boundaries**: Running inside Windows Subsystem for Linux (WSL) keeps package dependencies organized, but remember that WSL mounts host drives (`/mnt/c/`) and shares host network routes by default. Similarly, Docker containers, Dev Containers, and OS-level CLI sandboxes (such as `agy --sandbox` or Windows Sandbox) offer dedicated isolation modes right on your local machine, but they are only as effective as the bind mounts and environment variables you configure. Always verify what directories, ports, and credentials an agent can touch before letting it run.
 > * **Calibrate Autonomy with Familiarity**: There is certainly a place for fully autonomous solutions, but that level of trust comes only with hands-on familiarity that this course is designed to build. When starting out with new agentic harnesses or models, keep the Human-in-the-Loop permission gate active. Review proposed terminal commands and atomic diffs rather than blindly auto-approving them.
 > * **Defensive Operational Habits**: Whether you pair with an agent directly on bare metal or inside an isolated Virtual Machine (VM), build defensive muscle memory: work in dedicated git scratch branches so any bad change can be reverted instantly, keep secrets (`.env`, private keys) quarantined away from project folders, and test new agentic skills in clean, low-stakes workspaces first.
 
@@ -144,18 +144,33 @@ If you are working on a native Windows machine (or Windows on ARM / VM) and wish
    nslookup -vc google.com 8.8.4.4
    ```
 
-3. **Copy the Generated Log**:
-   Copy the log file into your lab directory:
+3. **Copy the Generated Log (Without Overwriting the Bundled Sample)**:
+   Copy the live log file into your lab directory as `live_pfirewall.log` so you do not clobber the bundled `sample_pfirewall.log` fixture:
 
    *From PowerShell (Administrator):*
    ```powershell
-   Copy-Item "$env:SystemRoot\System32\LogFiles\Firewall\pfirewall.log" .\sample_pfirewall.log
+   Copy-Item "$env:SystemRoot\System32\LogFiles\Firewall\pfirewall.log" .\live_pfirewall.log
    ```
 
    *From Command Prompt (Administrator):*
    ```cmd
-   copy "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log" .\sample_pfirewall.log
+   copy "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log" .\live_pfirewall.log
    ```
+
+4. **Cleanup: Restore Default Firewall Logging**:
+   Leaving `LogAllowed True` enabled indefinitely writes every permitted packet to disk and generates unnecessary I/O churn. Once you have copied `live_pfirewall.log`, restore allowed-connection logging back to its default disabled state:
+
+   *In PowerShell (Administrator):*
+   ```powershell
+   Set-NetFirewallProfile -Profile Domain,Public,Private -LogAllowed False
+   ```
+
+   *Or in Command Prompt (Administrator):*
+   ```cmd
+   netsh advfirewall set allprofiles logging allowedconnections disable
+   ```
+
+   When running the script against your live capture in later steps, pass `live_pfirewall.log` in place of `sample_pfirewall.log`.
 
 *(Note: Students on macOS or Linux can stand up a Windows on ARM virtual machine to capture these logs, or simply rely on Option A.)*
 
@@ -358,6 +373,11 @@ class FirewallEntry:
         def safe_int(value: str) -> Optional[int]:
             return int(value) if value.isdigit() else None
 
+        def safe_str(value: str) -> Optional[str]:
+            return None if value == "-" else value
+
+        raw_path = safe_str(parts[16]) if len(parts) > 16 else None
+
         return cls(
             date=parts[0],
             time=parts[1],
@@ -368,14 +388,14 @@ class FirewallEntry:
             src_port=safe_int(parts[6]),
             dst_port=safe_int(parts[7]),
             size=safe_int(parts[8]) if len(parts) > 8 else None,
-            tcpflags=parts[9] if len(parts) > 9 else None,
-            tcpsyn=parts[10] if len(parts) > 10 else None,
-            tcpack=parts[11] if len(parts) > 11 else None,
-            tcpwin=parts[12] if len(parts) > 12 else None,
-            icmptype=parts[13] if len(parts) > 13 else None,
-            icmpcode=parts[14] if len(parts) > 14 else None,
-            info=parts[15] if len(parts) > 15 else None,
-            path=parts[16].upper() if len(parts) > 16 else None,
+            tcpflags=safe_str(parts[9]) if len(parts) > 9 else None,
+            tcpsyn=safe_str(parts[10]) if len(parts) > 10 else None,
+            tcpack=safe_str(parts[11]) if len(parts) > 11 else None,
+            tcpwin=safe_str(parts[12]) if len(parts) > 12 else None,
+            icmptype=safe_str(parts[13]) if len(parts) > 13 else None,
+            icmpcode=safe_str(parts[14]) if len(parts) > 14 else None,
+            info=safe_str(parts[15]) if len(parts) > 15 else None,
+            path=raw_path.upper() if raw_path is not None else None,
         )
 
 
@@ -383,7 +403,7 @@ def triage_dns_violations(log_path: Path) -> list[FirewallEntry]:
     """
     Parse a Windows Firewall log and flag unauthorized DNS queries.
     Enforces policy allowing only authorized resolvers over UDP/TCP port 53.
-    Filters specifically for outbound connections (path SEND).
+    Filters specifically for outbound connections (path SEND or omitted '-').
     """
     violations: list[FirewallEntry] = []
 
@@ -394,9 +414,10 @@ def triage_dns_violations(log_path: Path) -> list[FirewallEntry]:
                 if not entry:
                     continue
 
-                # Inspect outbound traffic over both UDP and TCP port 53 (RFC 1035 and RFC 7766)
+                # Inspect outbound traffic strictly over UDP and TCP port 53 (RFC 1035 and RFC 7766)
                 if (
-                    entry.dst_port == 53
+                    entry.protocol in {"UDP", "TCP"}
+                    and entry.dst_port == 53
                     and entry.action == "ALLOW"
                     and entry.path in (None, "SEND")
                     and entry.dst_ip not in AUTHORIZED_DNS_RESOLVERS
